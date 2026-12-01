@@ -208,6 +208,7 @@ define(['./base', '../utils', 'jquery'], function (BaseAdapter, Utils, $) {
     }
 
     var option = $option[0];
+    var children = [];
 
     if (option.tagName.toLowerCase() === 'option') {
       data = {
@@ -225,7 +226,6 @@ define(['./base', '../utils', 'jquery'], function (BaseAdapter, Utils, $) {
       };
 
       var $children = $option.children('option');
-      var children = [];
 
       for (var c = 0; c < $children.length; c++) {
         var $child = $($children[c]);
@@ -240,6 +240,11 @@ define(['./base', '../utils', 'jquery'], function (BaseAdapter, Utils, $) {
 
     data = this._normalizeItem(data);
     data.element = $option[0];
+
+    // Share the data stored on the child options instead of normalized copies
+    if (data.children) {
+      data.children = children;
+    }
 
     Utils.StoreData($option[0], 'data', data);
 
