@@ -222,3 +222,33 @@ QUnit.test(
     }
   }
 );
+
+QUnit.module('select2 native picker clicks');
+
+[false, true].forEach(function (multiple) {
+  QUnit.test('cancels the original select click with multiple=' + multiple,
+    function (assert) {
+      var $ = require('jquery');
+      require('jquery.select2');
+      var $label = $('<label>State<select><option>Alabama</option></select></label>');
+      var $select = $label.find('select').prop('multiple', multiple);
+      $('#qunit-fixture').append($label);
+      $select.select2();
+      var applicationClicks = 0;
+      $select.on('click.application', function () {
+        applicationClicks++;
+      });
+
+      var click = $.Event('click');
+      $select.triggerHandler(click);
+      assert.ok(click.isDefaultPrevented(), 'The browser picker is suppressed');
+      assert.equal(applicationClicks, 1, 'Application click handlers still run');
+
+      $select.select2('destroy');
+      var nativeClick = $.Event('click');
+      $select.triggerHandler(nativeClick);
+      assert.notOk(nativeClick.isDefaultPrevented(), 'Destroy restores native behavior');
+      assert.equal(applicationClicks, 2, 'Destroy preserves application handlers');
+    }
+  );
+});
