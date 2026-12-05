@@ -183,6 +183,10 @@ define(['jquery', './options', './utils', './keys'], function (
   Select2.prototype._registerDomEvents = function () {
     var self = this;
 
+    this.$element.on('click.select2', function (evt) {
+      evt.preventDefault();
+    });
+
     this.$element.on('change.select2', function () {
       self.dataAdapter.current(function (data) {
         self.trigger('selection:update', {
