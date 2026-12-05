@@ -168,6 +168,10 @@ $('select').select2({
 });
 ```
 
+When [tagging](tagging.md) is enabled for a single select, the dropdown search
+box is also used to enter new tags. Ensure that `minimumResultsForSearch` does
+not hide the search box, otherwise users will be unable to create new tags.
+
 ## Hiding the search box
 
 ### Single select
