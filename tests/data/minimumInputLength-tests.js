@@ -137,44 +137,70 @@ QUnit.test('works with null term', function (assert) {
   assert.ok(!data.called);
 });
 
-QUnit.test('invalidating a search cancels its pending AJAX results', function (assert) {
-  var AjaxData = require('select2/data/ajax');
-  var AjaxMinimumData = Utils.Decorate(AjaxData, MinimumInputLength);
-  var respond;
-  var aborted = false;
-  var results = 0;
-  var data = new AjaxMinimumData($('<select></select>'), new Options({
-    minimumInputLength: 2,
-    ajax: {
-      transport: function (params, success) {
-        respond = success;
-        return { abort: function () { aborted = true; } };
-      }
-    }
-  }));
-  data.query({ term: 'ab' }, function () { results++; });
-  data.query({ term: 'a' }, function () { results++; });
-  assert.ok(aborted, 'The old request is aborted');
-  respond({ results: [] });
-  assert.equal(results, 0, 'A late result cannot replace the short-input notice');
-});
+QUnit.test(
+  'invalidating a search cancels its pending AJAX results',
+  function (assert) {
+    var AjaxData = require('select2/data/ajax');
+    var AjaxMinimumData = Utils.Decorate(AjaxData, MinimumInputLength);
+    var respond;
+    var aborted = false;
+    var results = 0;
+    var data = new AjaxMinimumData(
+      $('<select></select>'),
+      new Options({
+        minimumInputLength: 2,
+        ajax: {
+          transport: function (params, success) {
+            respond = success;
+            return {
+              abort: function () {
+                aborted = true;
+              }
+            };
+          }
+        }
+      })
+    );
+    data.query({ term: 'ab' }, function () {
+      results++;
+    });
+    data.query({ term: 'a' }, function () {
+      results++;
+    });
+    assert.ok(aborted, 'The old request is aborted');
+    respond({ results: [] });
+    assert.equal(
+      results,
+      0,
+      'A late result cannot replace the short-input notice'
+    );
+  }
+);
 
-QUnit.test('invalidating a search cancels a delayed AJAX request', function (assert) {
-  var done = assert.async();
-  var AjaxData = require('select2/data/ajax');
-  var AjaxMinimumData = Utils.Decorate(AjaxData, MinimumInputLength);
-  var requests = 0;
-  var data = new AjaxMinimumData($('<select></select>'), new Options({
-    minimumInputLength: 2,
-    ajax: {
-      delay: 10,
-      transport: function () { requests++; }
-    }
-  }));
-  data.query({ term: 'ab' }, function () {});
-  data.query({ term: 'a' }, function () {});
-  window.setTimeout(function () {
-    assert.equal(requests, 0, 'The old delayed search is not sent');
-    done();
-  }, 30);
-});
+QUnit.test(
+  'invalidating a search cancels a delayed AJAX request',
+  function (assert) {
+    var done = assert.async();
+    var AjaxData = require('select2/data/ajax');
+    var AjaxMinimumData = Utils.Decorate(AjaxData, MinimumInputLength);
+    var requests = 0;
+    var data = new AjaxMinimumData(
+      $('<select></select>'),
+      new Options({
+        minimumInputLength: 2,
+        ajax: {
+          delay: 10,
+          transport: function () {
+            requests++;
+          }
+        }
+      })
+    );
+    data.query({ term: 'ab' }, function () {});
+    data.query({ term: 'a' }, function () {});
+    window.setTimeout(function () {
+      assert.equal(requests, 0, 'The old delayed search is not sent');
+      done();
+    }, 30);
+  }
+);
