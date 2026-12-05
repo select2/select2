@@ -7,6 +7,11 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
     }
 
     AjaxAdapter.__super__.constructor.call(this, $element, options);
+
+    var self = this;
+    this.on('results:message', function () {
+      self._cancelRequest();
+    });
   }
 
   Utils.Extend(AjaxAdapter, ArrayAdapter);
@@ -57,18 +62,26 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
     return null;
   };
 
+  AjaxAdapter.prototype._cancelRequest = function () {
+    this._requestId = (this._requestId || 0) + 1;
+    if (this._queryTimeout) {
+      window.clearTimeout(this._queryTimeout);
+      this._queryTimeout = null;
+    }
+    if (this._request != null) {
+      if (typeof this._request.abort === 'function') {
+        this._request.abort();
+      }
+      this._request = null;
+    }
+  };
+
   AjaxAdapter.prototype.query = function (params, callback) {
     var matches = [];
     var self = this;
 
-    if (this._request != null) {
-      // JSONP requests cannot always be aborted
-      if (typeof this._request.abort === 'function') {
-        this._request.abort();
-      }
-
-      this._request = null;
-    }
+    this._cancelRequest();
+    var requestId = this._requestId;
 
     var options = Utils.extend(
       {
@@ -89,6 +102,9 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
       var $request = options.transport(
         options,
         function (data) {
+          if (requestId !== self._requestId) {
+            return;
+          }
           var results = self.processResults(data, params);
 
           if (results && results.results && Array.isArray(results.results)) {
@@ -108,6 +124,9 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
           callback(results);
         },
         function (textStatus) {
+          if (requestId !== self._requestId) {
+            return;
+          }
           // The transport reports the failure reason as `textStatus`. Per
           // jQuery, the only accepted values for `status` are: 'error',
           // 'abort', 'timeout', 'parseerror'. Checking the type keeps the
