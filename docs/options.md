@@ -19,7 +19,7 @@ A traditional `<select>` box contains any number of `<option>` elements. Each of
 ```
 
 > [!NOTE]
-> Options sourced from [other data sources](data-sources/ajax.md) must conform to this this same internal representation. See ["The Select2 data format"](data-sources/formats.md) for details.
+> Options sourced from [other data sources](data-sources/ajax.md) must conform to this same internal representation. See ["The Select2 data format"](data-sources/formats.md) for details.
 
 ## Dropdown option groups
 
