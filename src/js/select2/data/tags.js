@@ -80,6 +80,9 @@ define(['jquery'], function ($) {
         var $option = self.option(tag);
         $option[0].setAttribute('data-select2-tag', 'true');
 
+        // Select the tag's own option, not every option sharing its value
+        tag.element = $option[0];
+
         self.addOptions([$option]);
 
         self.insertTag(data, tag);

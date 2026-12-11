@@ -328,3 +328,81 @@ QUnit.test('the createTag options customizes the function', function (assert) {
     }
   );
 });
+
+QUnit.test(
+  'selecting a tag whose id matches an existing option selects only the tag - multiple',
+  function (assert) {
+    var $select = $(
+      '<select multiple="multiple">' +
+        '<option value="red">Red color</option>' +
+        '<option value="blue">Blue color</option>' +
+        '</select>'
+    );
+
+    $('#qunit-fixture').append($select);
+
+    var data = new SelectTags($select, options);
+    var tag;
+
+    data.query(
+      {
+        term: 'red'
+      },
+      function (data) {
+        tag = data.results[0];
+      }
+    );
+
+    assert.equal(tag.id, 'red', 'The tag is offered first');
+    assert.equal(tag.text, 'red');
+
+    data.select(tag);
+
+    var $selected = $select.find('option:checked');
+
+    assert.deepEqual($select.val(), ['red'], 'The value is not duplicated');
+    assert.equal($selected.length, 1, 'Only one option is selected');
+    assert.equal(
+      $selected.text(),
+      'red',
+      'The option created for the tag is selected'
+    );
+  }
+);
+
+QUnit.test(
+  'selecting a tag whose id matches an existing option selects only the tag - single',
+  function (assert) {
+    var $select = $(
+      '<select>' +
+        '<option value="">None</option>' +
+        '<option value="red">Red color</option>' +
+        '</select>'
+    );
+
+    $('#qunit-fixture').append($select);
+
+    var data = new SelectTags($select, options);
+    var tag;
+
+    data.query(
+      {
+        term: 'red'
+      },
+      function (data) {
+        tag = data.results[0];
+      }
+    );
+
+    data.select(tag);
+
+    var $selected = $select.find('option:checked');
+
+    assert.equal($select.val(), 'red');
+    assert.equal(
+      $selected.text(),
+      'red',
+      'The option created for the tag is selected'
+    );
+  }
+);
