@@ -7,11 +7,7 @@ define(function () {
     inputTooLong: function (args) {
       var overChars = args.input.length - args.maximum;
 
-      var message = overChars + ' अक्षर को हटा दें';
-
-      if (overChars > 1) {
-        message = overChars + ' अक्षरों को हटा दें ';
-      }
+      var message = 'कृपया ' + overChars + ' अक्षर हटा दें';
 
       return message;
     },
@@ -23,7 +19,7 @@ define(function () {
       return message;
     },
     loadingMore: function () {
-      return 'अधिक परिणाम लोड हो रहे है...';
+      return 'अधिक परिणाम लोड हो रहे हैं…';
     },
     maximumSelected: function (args) {
       var message = 'आप केवल ' + args.maximum + ' आइटम का चयन कर सकते हैं';
@@ -33,10 +29,16 @@ define(function () {
       return 'कोई परिणाम नहीं मिला';
     },
     searching: function () {
-      return 'खोज रहा है...';
+      return 'खोजा जा रहा है…';
     },
     removeAllItems: function () {
-      return 'सभी वस्तुओं को हटा दें';
+      return 'सभी आइटम हटा दें';
+    },
+    removeItem: function () {
+      return 'आइटम हटा दें';
+    },
+    search: function () {
+      return 'खोजें';
     }
   };
 });
