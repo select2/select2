@@ -42,6 +42,23 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
     self.$search[0].setAttribute('id', container.id + '-search');
     self.$search[0].setAttribute('aria-describedby', selectionId);
 
+    // The search field takes focus in place of the selection, so give it the
+    // same naming attributes. aria-labelledby is skipped when the selection
+    // only falls back to its own rendered container, and the generic search
+    // label stays as aria-label unless the selection has one, so the field
+    // is still named when aria-labelledby resolves to no text.
+    var ariaLabel = this.$selection[0].getAttribute('aria-label') || '';
+    var ariaLabelledBy =
+      this.$selection[0].getAttribute('aria-labelledby') || '';
+
+    if (ariaLabelledBy.trim() && ariaLabelledBy !== selectionId) {
+      self.$search[0].setAttribute('aria-labelledby', ariaLabelledBy);
+    }
+
+    if (ariaLabel.trim()) {
+      self.$search[0].setAttribute('aria-label', ariaLabel);
+    }
+
     container.on('open', function () {
       self.$search[0].setAttribute('aria-controls', resultsId);
       self.$search.trigger('focus');
