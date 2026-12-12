@@ -247,3 +247,104 @@ QUnit.test('aria-label attribute is present', function (assert) {
     'The search box has a label'
   );
 });
+
+QUnit.test('the search box is labelled by the native label', function (assert) {
+  var $fixture = $('#qunit-fixture');
+  var $label = $('<label for="countries">Countries</label>').appendTo($fixture);
+  var $select = $(
+    '<select id="countries" multiple>' +
+      '<option>Canada</option><option>Japan</option>' +
+      '</select>'
+  ).appendTo($fixture);
+
+  var CustomSelection = Utils.Decorate(MultipleSelection, InlineSearch);
+  var selection = new CustomSelection($select, options);
+  var $selection = selection.render();
+
+  var container = new MockContainer();
+  container.id = 'countries';
+  selection.bind(container, $('<span></span>'));
+
+  var $search = $selection.find('textarea');
+
+  assert.ok($label[0].id, 'The label gets a generated id');
+  assert.strictEqual(
+    $search.attr('aria-labelledby'),
+    $label[0].id,
+    'The search box is labelled by the native label'
+  );
+  assert.notOk(
+    $search.attr('aria-label'),
+    'The generic search label does not override the native label'
+  );
+
+  selection.destroy();
+  assert.notOk($label[0].id, 'The generated label id is removed on destroy');
+});
+
+QUnit.test(
+  'explicit aria-label on the select names the search box',
+  function (assert) {
+    var $fixture = $('#qunit-fixture');
+    $('<label for="countries">Countries</label>').appendTo($fixture);
+    var $select = $(
+      '<select id="countries" multiple aria-label="Destinations">' +
+        '<option>Canada</option><option>Japan</option>' +
+        '</select>'
+    ).appendTo($fixture);
+
+    var CustomSelection = Utils.Decorate(MultipleSelection, InlineSearch);
+    var selection = new CustomSelection($select, options);
+    var $selection = selection.render();
+
+    var container = new MockContainer();
+    container.id = 'countries';
+    selection.bind(container, $('<span></span>'));
+
+    var $search = $selection.find('textarea');
+
+    assert.strictEqual(
+      $search.attr('aria-label'),
+      'Destinations',
+      'The explicit aria-label is used for the search box'
+    );
+    assert.notOk(
+      $search.attr('aria-labelledby'),
+      'aria-labelledby is not set when aria-label is present'
+    );
+  }
+);
+
+QUnit.test(
+  'explicit aria-labelledby on the select names the search box',
+  function (assert) {
+    var $fixture = $('#qunit-fixture');
+    $('<label for="countries">Countries</label>').appendTo($fixture);
+    $('<span id="shipping">Shipping</span>').appendTo($fixture);
+    var $select = $(
+      '<select id="countries" multiple aria-labelledby="shipping">' +
+        '<option>Canada</option><option>Japan</option>' +
+        '</select>'
+    ).appendTo($fixture);
+
+    var CustomSelection = Utils.Decorate(MultipleSelection, InlineSearch);
+    var selection = new CustomSelection($select, options);
+    var $selection = selection.render();
+
+    var container = new MockContainer();
+    container.id = 'countries';
+    selection.bind(container, $('<span></span>'));
+
+    var $search = $selection.find('textarea');
+
+    assert.strictEqual(
+      $search.attr('aria-labelledby'),
+      'shipping',
+      'The explicit aria-labelledby is used for the search box'
+    );
+    assert.notOk(
+      $search.attr('aria-label'),
+      'The generic search label does not override aria-labelledby'
+    );
+  }
+);

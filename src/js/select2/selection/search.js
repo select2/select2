@@ -42,6 +42,19 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
     self.$search[0].setAttribute('id', container.id + '-search');
     self.$search[0].setAttribute('aria-describedby', selectionId);
 
+    // The search field takes focus in place of the selection, so give it the
+    // same accessible name. Keep the generic search label when the selection
+    // only falls back to its own rendered container.
+    var ariaLabel = this.$selection[0].getAttribute('aria-label') || '';
+    var ariaLabelledBy = this.$selection[0].getAttribute('aria-labelledby');
+
+    if (ariaLabelledBy && ariaLabelledBy !== selectionId) {
+      self.$search[0].setAttribute('aria-labelledby', ariaLabelledBy);
+      self.$search[0].removeAttribute('aria-label');
+    } else if (ariaLabel.trim()) {
+      self.$search[0].setAttribute('aria-label', ariaLabel);
+    }
+
     container.on('open', function () {
       self.$search[0].setAttribute('aria-controls', resultsId);
       self.$search.trigger('focus');
