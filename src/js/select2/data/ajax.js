@@ -38,6 +38,32 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
     return Utils.extend({}, defaults, options, true);
   };
 
+  AjaxAdapter.prototype.bind = function (container, $container) {
+    var self = this;
+
+    AjaxAdapter.__super__.bind.call(this, container, $container);
+
+    container.on('results:message', function () {
+      self._abortQuery();
+    });
+  };
+
+  AjaxAdapter.prototype._abortQuery = function () {
+    // Invalidate callbacks before abort(), which may call them synchronously.
+    this._query = null;
+
+    window.clearTimeout(this._queryTimeout);
+    this._queryTimeout = null;
+
+    var $request = this._request;
+    this._request = null;
+
+    // JSONP requests cannot always be aborted.
+    if ($request != null && typeof $request.abort === 'function') {
+      $request.abort();
+    }
+  };
+
   AjaxAdapter.prototype.processResults = function (results) {
     return results;
   };
@@ -61,14 +87,10 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
     var matches = [];
     var self = this;
 
-    if (this._request != null) {
-      // JSONP requests cannot always be aborted
-      if (typeof this._request.abort === 'function') {
-        this._request.abort();
-      }
+    this._abortQuery();
 
-      this._request = null;
-    }
+    var query = {};
+    this._query = query;
 
     var options = Utils.extend(
       {
@@ -89,6 +111,10 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
       var $request = options.transport(
         options,
         function (data) {
+          if (self._query !== query) {
+            return;
+          }
+
           var results = self.processResults(data, params);
 
           if (results && results.results && Array.isArray(results.results)) {
@@ -108,6 +134,10 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
           callback(results);
         },
         function (textStatus) {
+          if (self._query !== query) {
+            return;
+          }
+
           // The transport reports the failure reason as `textStatus`. Per
           // jQuery, the only accepted values for `status` are: 'error',
           // 'abort', 'timeout', 'parseerror'. Checking the type keeps the
@@ -129,14 +159,12 @@ define(['./array', '../utils', 'jquery'], function (ArrayAdapter, Utils, $) {
         }
       );
 
-      self._request = $request;
+      if (self._query === query) {
+        self._request = $request;
+      }
     }
 
     if (this.ajaxOptions.delay && params.term != null) {
-      if (this._queryTimeout) {
-        window.clearTimeout(this._queryTimeout);
-      }
-
       this._queryTimeout = window.setTimeout(request, this.ajaxOptions.delay);
     } else {
       request();
