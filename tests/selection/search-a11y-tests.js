@@ -273,9 +273,10 @@ QUnit.test('the search box is labelled by the native label', function (assert) {
     $label[0].id,
     'The search box is labelled by the native label'
   );
-  assert.notOk(
+  assert.strictEqual(
     $search.attr('aria-label'),
-    'The generic search label does not override the native label'
+    'Search',
+    'The generic search label stays as the fallback name'
   );
 
   selection.destroy();
@@ -342,9 +343,104 @@ QUnit.test(
       'shipping',
       'The explicit aria-labelledby is used for the search box'
     );
-    assert.notOk(
+    assert.strictEqual(
       $search.attr('aria-label'),
-      'The generic search label does not override aria-labelledby'
+      'Search',
+      'The generic search label stays as the fallback name'
+    );
+  }
+);
+
+QUnit.test(
+  'aria-label names the search box when aria-labelledby resolves to nothing',
+  function (assert) {
+    var $fixture = $('#qunit-fixture');
+    var $select = $(
+      '<select id="countries" multiple aria-label="Destinations"' +
+        ' aria-labelledby="missing-id">' +
+        '<option>Canada</option><option>Japan</option>' +
+        '</select>'
+    ).appendTo($fixture);
+
+    var CustomSelection = Utils.Decorate(MultipleSelection, InlineSearch);
+    var selection = new CustomSelection($select, options);
+    var $selection = selection.render();
+
+    var container = new MockContainer();
+    container.id = 'countries';
+    selection.bind(container, $('<span></span>'));
+
+    var $search = $selection.find('textarea');
+
+    assert.strictEqual(
+      $search.attr('aria-labelledby'),
+      'missing-id',
+      'The search box references the same ids as the selection'
+    );
+    assert.strictEqual(
+      $search.attr('aria-label'),
+      'Destinations',
+      'The explicit aria-label is kept as the fallback name'
+    );
+  }
+);
+
+QUnit.test(
+  'a blank aria-labelledby on the select is not copied to the search box',
+  function (assert) {
+    var $fixture = $('#qunit-fixture');
+    var $select = $(
+      '<select id="countries" multiple aria-label="Ports"' +
+        ' aria-labelledby="   ">' +
+        '<option>Canada</option><option>Japan</option>' +
+        '</select>'
+    ).appendTo($fixture);
+
+    var CustomSelection = Utils.Decorate(MultipleSelection, InlineSearch);
+    var selection = new CustomSelection($select, options);
+    var $selection = selection.render();
+
+    var container = new MockContainer();
+    container.id = 'countries';
+    selection.bind(container, $('<span></span>'));
+
+    var $search = $selection.find('textarea');
+
+    assert.notOk(
+      $search.attr('aria-labelledby'),
+      'A whitespace-only aria-labelledby is not copied'
+    );
+    assert.strictEqual(
+      $search.attr('aria-label'),
+      'Ports',
+      'The explicit aria-label names the search box'
+    );
+  }
+);
+
+QUnit.test(
+  'an unlabelled select keeps the generic search label',
+  function (assert) {
+    var $select = $('#qunit-fixture .multiple');
+
+    var CustomSelection = Utils.Decorate(MultipleSelection, InlineSearch);
+    var selection = new CustomSelection($select, options);
+    var $selection = selection.render();
+
+    var container = new MockContainer();
+    container.id = 'unlabelled';
+    selection.bind(container, $('<span></span>'));
+
+    var $search = $selection.find('textarea');
+
+    assert.notOk(
+      $search.attr('aria-labelledby'),
+      'The rendered container fallback is not copied to the search box'
+    );
+    assert.strictEqual(
+      $search.attr('aria-label'),
+      'Search',
+      'The generic search label names the search box'
     );
   }
 );
