@@ -82,6 +82,10 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
       }
     });
 
+    container.on('results:unfocus', function () {
+      self.$search[0].removeAttribute('aria-activedescendant');
+    });
+
     this.$selection.on('focusin', '.select2-search--inline', function (evt) {
       self.trigger('focus', evt);
     });
