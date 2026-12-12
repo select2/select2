@@ -10,6 +10,7 @@
 ### Translations
 
 - Add Tajik translation (`tg`) (#6514)
+- Fix the Hindi translation (`hi`): add the missing `removeItem` and `search` strings, and fix typos and wording
 
 ### Miscellaneous
 
