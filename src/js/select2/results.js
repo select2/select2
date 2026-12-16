@@ -24,6 +24,7 @@ define(['jquery', './utils'], function ($, Utils) {
   };
 
   Results.prototype.clear = function () {
+    this.trigger('results:unfocus', {});
     this.$results.empty();
   };
 

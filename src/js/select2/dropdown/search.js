@@ -119,6 +119,10 @@ define(['jquery'], function ($) {
         self.$search[0].removeAttribute('aria-activedescendant');
       }
     });
+
+    container.on('results:unfocus', function () {
+      self.$search[0].removeAttribute('aria-activedescendant');
+    });
   };
 
   Search.prototype.handleSearch = function (evt) {
