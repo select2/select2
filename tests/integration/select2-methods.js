@@ -273,3 +273,159 @@ QUnit.test('a select inside an enabled fieldset is enabled', function (assert) {
 
   assert.notOk(select.isDisabled(), 'Select2 should be enabled');
 });
+
+QUnit.module('select2 keyboard navigation');
+
+QUnit.test(
+  'Shift+Tab on an open single select closes without selecting or preventing default',
+  function (assert) {
+    var KEYS = require('select2/keys');
+    var $select = $(
+      '<select>' +
+        '<option value="one">One</option>' +
+        '<option value="two">Two</option>' +
+        '</select>'
+    );
+
+    $('#qunit-fixture').append($select);
+
+    var select = new Select2($select, new Options({}));
+    select.open();
+    select.trigger('results:next', {});
+
+    var evt = $.Event('keydown', {
+      which: KEYS.TAB,
+      shiftKey: true
+    });
+    select.dropdown.$search.trigger(evt);
+
+    assert.notOk(select.isOpen(), 'The dropdown should close on Shift+Tab');
+    assert.equal(
+      $select.val(),
+      'one',
+      'Shift+Tab should not commit the highlighted result'
+    );
+    assert.notOk(
+      evt.isDefaultPrevented(),
+      'Shift+Tab should not prevent default browser focus navigation'
+    );
+    assert.equal(
+      document.activeElement,
+      select.$selection[0],
+      'Focus should return to the selection container before backward navigation'
+    );
+
+    select.destroy();
+  }
+);
+
+QUnit.test(
+  'Shift+Tab on an open multiple select closes without selecting or preventing default',
+  function (assert) {
+    var KEYS = require('select2/keys');
+    var $select = $(
+      '<select multiple>' +
+        '<option value="one">One</option>' +
+        '<option value="two">Two</option>' +
+        '</select>'
+    );
+
+    $('#qunit-fixture').append($select);
+
+    var select = new Select2($select, new Options({}));
+    select.open();
+
+    var evt = $.Event('keydown', {
+      which: KEYS.TAB,
+      shiftKey: true
+    });
+    select.selection.$search.trigger(evt);
+
+    assert.notOk(select.isOpen(), 'The dropdown should close on Shift+Tab');
+    assert.deepEqual(
+      $select.val() || [],
+      [],
+      'Shift+Tab should not select the highlighted result'
+    );
+    assert.notOk(
+      evt.isDefaultPrevented(),
+      'Shift+Tab should not prevent default browser focus navigation'
+    );
+    assert.equal(
+      document.activeElement,
+      select.selection.$search[0],
+      'Focus should stay on the inline search input for backward navigation'
+    );
+
+    select.destroy();
+  }
+);
+
+QUnit.test(
+  'Tab without Shift on an open select still selects and prevents default',
+  function (assert) {
+    var KEYS = require('select2/keys');
+    var $select = $(
+      '<select multiple>' +
+        '<option value="one">One</option>' +
+        '<option value="two">Two</option>' +
+        '</select>'
+    );
+
+    $('#qunit-fixture').append($select);
+
+    var select = new Select2($select, new Options({}));
+    select.open();
+
+    var evt = $.Event('keydown', {
+      which: KEYS.TAB,
+      shiftKey: false
+    });
+    select.selection.$search.trigger(evt);
+
+    assert.deepEqual(
+      $select.val(),
+      ['one'],
+      'Unmodified Tab should still select the highlighted result'
+    );
+    assert.ok(
+      evt.isDefaultPrevented(),
+      'Unmodified Tab should still prevent default'
+    );
+
+    select.destroy();
+  }
+);
+
+QUnit.test(
+  'Shift+Tab prevents default if select2:closing cancels close',
+  function (assert) {
+    var KEYS = require('select2/keys');
+    var $select = $('<select><option value="one">One</option></select>');
+
+    $('#qunit-fixture').append($select);
+
+    var select = new Select2($select, new Options({}));
+    $select.on('select2:closing', function (e) {
+      e.preventDefault();
+    });
+    select.open();
+
+    var evt = $.Event('keydown', {
+      which: KEYS.TAB,
+      shiftKey: true
+    });
+    select.dropdown.$search.trigger(evt);
+
+    assert.ok(
+      select.isOpen(),
+      'The dropdown remains open when closing is prevented'
+    );
+    assert.ok(
+      evt.isDefaultPrevented(),
+      'Default navigation should be prevented when closing is cancelled'
+    );
+
+    select.destroy();
+  }
+);
