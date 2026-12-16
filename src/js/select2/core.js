@@ -307,10 +307,16 @@ define(['jquery', './options', './utils', './keys'], function (
           self.close(evt);
 
           evt.preventDefault();
-        } else if (key === KEYS.ENTER || key === KEYS.TAB) {
+        } else if (key === KEYS.ENTER || (key === KEYS.TAB && !evt.shiftKey)) {
           self.trigger('results:select', {});
 
           evt.preventDefault();
+        } else if (key === KEYS.TAB && evt.shiftKey) {
+          self.close(evt);
+
+          if (self.isOpen()) {
+            evt.preventDefault();
+          }
         } else if (key === KEYS.SPACE && evt.ctrlKey) {
           self.trigger('results:toggle', {});
 
