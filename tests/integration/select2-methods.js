@@ -299,10 +299,7 @@ QUnit.test(
     });
     select.dropdown.$search.trigger(evt);
 
-    assert.notOk(
-      select.isOpen(),
-      'The dropdown should close on Shift+Tab'
-    );
+    assert.notOk(select.isOpen(), 'The dropdown should close on Shift+Tab');
     assert.equal(
       $select.val(),
       'one',
@@ -344,10 +341,7 @@ QUnit.test(
     });
     select.selection.$search.trigger(evt);
 
-    assert.notOk(
-      select.isOpen(),
-      'The dropdown should close on Shift+Tab'
-    );
+    assert.notOk(select.isOpen(), 'The dropdown should close on Shift+Tab');
     assert.deepEqual(
       $select.val() || [],
       [],
@@ -407,9 +401,7 @@ QUnit.test(
   'Shift+Tab prevents default if select2:closing cancels close',
   function (assert) {
     var KEYS = require('select2/keys');
-    var $select = $(
-      '<select><option value="one">One</option></select>'
-    );
+    var $select = $('<select><option value="one">One</option></select>');
 
     $('#qunit-fixture').append($select);
 
