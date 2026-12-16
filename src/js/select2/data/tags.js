@@ -77,10 +77,24 @@ define(['jquery'], function ($) {
       var tag = self.createTag(params);
 
       if (tag != null) {
-        var $option = self.option(tag);
-        $option[0].setAttribute('data-select2-tag', 'true');
+        // Select the tag's own option, not every option sharing its value.
+        // A tag that is already selected keeps its option.
+        var $existing = self.$element
+          .find('option[data-select2-tag]')
+          .filter(function () {
+            return tag.id != null && this.value === tag.id.toString();
+          });
 
-        self.addOptions([$option]);
+        if ($existing.length > 0) {
+          tag.element = $existing[0];
+        } else {
+          var $option = self.option(tag);
+          $option[0].setAttribute('data-select2-tag', 'true');
+
+          tag.element = $option[0];
+
+          self.addOptions([$option]);
+        }
 
         self.insertTag(data, tag);
       }
@@ -91,6 +105,21 @@ define(['jquery'], function ($) {
     }
 
     decorated.call(this, params, wrapper);
+  };
+
+  Tags.prototype.select = function (decorated, data) {
+    var element = data.element;
+
+    // A later query removed this tag's option while the tag was still shown
+    if (
+      element != null &&
+      element.parentNode == null &&
+      element.getAttribute('data-select2-tag') != null
+    ) {
+      this.addOptions([$(element)]);
+    }
+
+    decorated.call(this, data);
   };
 
   Tags.prototype.createTag = function (decorated, params) {
