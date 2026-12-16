@@ -251,6 +251,25 @@ define(['jquery', './utils'], function ($, Utils) {
 
     var id = container.id + '-results';
 
+    var lastMouseX = null;
+    var lastMouseY = null;
+    var keyboardScrolled = false;
+
+    var highlightOption = function (element) {
+      var data = Utils.GetData(element, 'data');
+
+      var $highlighted = self.getHighlightedResults();
+      $highlighted.removeClass('select2-results__option--highlighted');
+      $highlighted.each(function () {
+        this.setAttribute('aria-selected', 'false');
+      });
+
+      self.trigger('results:focus', {
+        data: data,
+        element: $(element)
+      });
+    };
+
     this.$results[0].setAttribute('id', id);
 
     container.on('results:all', function (params) {
@@ -318,6 +337,10 @@ define(['jquery', './utils'], function ($, Utils) {
       self.$results[0].setAttribute('aria-expanded', 'false');
       self.$results[0].setAttribute('aria-hidden', 'true');
       self.$results[0].removeAttribute('aria-activedescendant');
+
+      keyboardScrolled = false;
+      lastMouseX = null;
+      lastMouseY = null;
     });
 
     container.on('results:toggle', function () {
@@ -377,14 +400,19 @@ define(['jquery', './utils'], function ($, Utils) {
 
       $next.trigger('mouseenter');
 
+      var previousScrollTop = self.$results.scrollTop();
       var currentOffset = self.$results.offset().top;
       var nextTop = $next.offset().top;
-      var nextOffset = self.$results.scrollTop() + (nextTop - currentOffset);
+      var nextOffset = previousScrollTop + (nextTop - currentOffset);
 
       if (nextIndex === 0) {
         self.$results.scrollTop(0);
       } else if (nextTop - currentOffset < 0) {
         self.$results.scrollTop(nextOffset);
+      }
+
+      if (self.$results.scrollTop() !== previousScrollTop) {
+        keyboardScrolled = true;
       }
     });
 
@@ -406,15 +434,20 @@ define(['jquery', './utils'], function ($, Utils) {
 
       $next.trigger('mouseenter');
 
+      var previousScrollTop = self.$results.scrollTop();
       var currentOffset =
         self.$results.offset().top + self.$results.outerHeight(false);
       var nextBottom = $next.offset().top + $next.outerHeight(false);
-      var nextOffset = self.$results.scrollTop() + nextBottom - currentOffset;
+      var nextOffset = previousScrollTop + nextBottom - currentOffset;
 
       if (nextIndex === 0) {
         self.$results.scrollTop(0);
       } else if (nextBottom > currentOffset) {
         self.$results.scrollTop(nextOffset);
+      }
+
+      if (self.$results.scrollTop() !== previousScrollTop) {
+        keyboardScrolled = true;
       }
     });
 
@@ -483,22 +516,63 @@ define(['jquery', './utils'], function ($, Utils) {
       }
     );
 
+    this.$results.on('mouseleave', function () {
+      keyboardScrolled = false;
+      lastMouseX = null;
+      lastMouseY = null;
+    });
+
+    this.$results.on(
+      'mousemove',
+      '.select2-results__option--selectable',
+      function (evt) {
+        if (evt.originalEvent == null) {
+          return;
+        }
+
+        var clientX = evt.originalEvent.clientX;
+        var clientY = evt.originalEvent.clientY;
+
+        if (clientX === lastMouseX && clientY === lastMouseY) {
+          return;
+        }
+
+        keyboardScrolled = false;
+        lastMouseX = clientX;
+        lastMouseY = clientY;
+
+        if (!this.classList.contains('select2-results__option--highlighted')) {
+          highlightOption(this);
+        }
+      }
+    );
+
     this.$results.on(
       'mouseenter',
       '.select2-results__option--selectable',
       function (evt) {
-        var data = Utils.GetData(this, 'data');
+        if (evt.originalEvent != null) {
+          var clientX = evt.originalEvent.clientX;
+          var clientY = evt.originalEvent.clientY;
+          var pointerMoved =
+            lastMouseX != null &&
+            (clientX !== lastMouseX || clientY !== lastMouseY);
 
-        var $highlighted = self.getHighlightedResults();
-        $highlighted.removeClass('select2-results__option--highlighted');
-        $highlighted.each(function () {
-          this.setAttribute('aria-selected', 'false');
-        });
+          if (pointerMoved) {
+            keyboardScrolled = false;
+          }
 
-        self.trigger('results:focus', {
-          data: data,
-          element: $(this)
-        });
+          if (keyboardScrolled) {
+            lastMouseX = clientX;
+            lastMouseY = clientY;
+            return;
+          }
+
+          lastMouseX = clientX;
+          lastMouseY = clientY;
+        }
+
+        highlightOption(this);
       }
     );
   };
