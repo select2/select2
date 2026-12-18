@@ -111,8 +111,11 @@ You can apply a decorator to an adapter using `Utils.Decorate` and pass the resu
 
 ```html
 <select id="city">
-    <option></option>
-    <option value="oslo">Oslo</option>
+ <option>
+ </option>
+ <option value="oslo">
+  Oslo
+ </option>
 </select>
 ```
 
