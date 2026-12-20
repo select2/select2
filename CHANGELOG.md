@@ -10,7 +10,7 @@
 ### Translations
 
 - Add Tajik translation (`tg`) (#6514)
-- Add Urdu translation (`ur`)
+- Add Urdu translation (`ur`) (#6539)
 
 ### Miscellaneous
 
