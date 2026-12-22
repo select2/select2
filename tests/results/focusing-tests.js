@@ -522,3 +522,81 @@ QUnit.test(
     );
   }
 );
+
+QUnit.test(
+  'pressing the mouse on a result does not move the focus',
+  function (assert) {
+    var $ = require('jquery');
+
+    var Options = require('select2/options');
+    var Results = require('select2/results');
+
+    var results = new Results(
+      $('<select></select>'),
+      new Options({
+        templateResult: function (data) {
+          return $('<span></span>').text(data.text).append(data.extra);
+        }
+      })
+    );
+
+    // A focusable parent, such as a modal, would take the focus by default
+    $('<div tabindex="-1"></div>')
+      .append(results.render())
+      .appendTo('#qunit-fixture');
+    results.bind(new MockContainer(), $('<span></span>'));
+
+    // `.trigger()` does not run the browser's default action, which is what
+    // moves the focus, so a native event is needed here
+    function isFocusKept(selector) {
+      var evt = document.createEvent('MouseEvents');
+      evt.initEvent('mousedown', true, true);
+
+      results.$results.find(selector)[0].dispatchEvent(evt);
+
+      return evt.defaultPrevented;
+    }
+
+    results.append({
+      results: [
+        { id: '1', text: 'One' },
+        { id: '2', text: 'Two', disabled: true },
+        {
+          text: 'Group',
+          children: [{ id: '3', text: 'Three', extra: '<input />' }]
+        }
+      ]
+    });
+
+    assert.ok(
+      isFocusKept('.select2-results__option--selectable'),
+      'A selectable result should not take the focus'
+    );
+    assert.ok(
+      isFocusKept('.select2-results__option--disabled'),
+      'A disabled result should not take the focus'
+    );
+    assert.ok(
+      isFocusKept('.select2-results__group'),
+      'A group label should not take the focus'
+    );
+    assert.notOk(
+      isFocusKept('input'),
+      'A form field within a result should still be able to take the focus'
+    );
+
+    results.$results.find('input')[0].focus();
+
+    assert.notOk(
+      isFocusKept('.select2-results__option--selectable'),
+      'A form field within a result should still be able to lose the focus'
+    );
+
+    results.displayMessage({ message: 'noResults' });
+
+    assert.ok(
+      isFocusKept('.select2-results__message'),
+      'A message should not take the focus'
+    );
+  }
+);
