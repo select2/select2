@@ -522,30 +522,41 @@ define(['jquery', './utils'], function ($, Utils) {
       lastMouseY = null;
     });
 
-    this.$results.on(
-      'mousemove',
-      '.select2-results__option--selectable',
-      function (evt) {
-        if (evt.originalEvent == null) {
-          return;
-        }
-
-        var clientX = evt.originalEvent.clientX;
-        var clientY = evt.originalEvent.clientY;
-
-        if (clientX === lastMouseX && clientY === lastMouseY) {
-          return;
-        }
-
-        keyboardScrolled = false;
-        lastMouseX = clientX;
-        lastMouseY = clientY;
-
-        if (!this.classList.contains('select2-results__option--highlighted')) {
-          highlightOption(this);
-        }
+    // The rows that cannot be selected do not reach the mouseenter handler.
+    this.$results.on('mouseover', function (evt) {
+      if (evt.originalEvent != null && lastMouseX == null) {
+        lastMouseX = evt.originalEvent.clientX;
+        lastMouseY = evt.originalEvent.clientY;
       }
-    );
+    });
+
+    this.$results.on('mousemove', function (evt) {
+      if (evt.originalEvent == null) {
+        return;
+      }
+
+      var clientX = evt.originalEvent.clientX;
+      var clientY = evt.originalEvent.clientY;
+
+      if (clientX === lastMouseX && clientY === lastMouseY) {
+        return;
+      }
+
+      keyboardScrolled = false;
+      lastMouseX = clientX;
+      lastMouseY = clientY;
+
+      var $option = $(evt.target).closest(
+        '.select2-results__option--selectable'
+      );
+
+      if (
+        $option.length &&
+        !$option.hasClass('select2-results__option--highlighted')
+      ) {
+        highlightOption($option[0]);
+      }
+    });
 
     this.$results.on(
       'mouseenter',
@@ -554,11 +565,12 @@ define(['jquery', './utils'], function ($, Utils) {
         if (evt.originalEvent != null) {
           var clientX = evt.originalEvent.clientX;
           var clientY = evt.originalEvent.clientY;
-          var pointerMoved =
-            lastMouseX != null &&
-            (clientX !== lastMouseX || clientY !== lastMouseY);
+          var moved = clientX !== lastMouseX || clientY !== lastMouseY;
+          var entered = !self.$results[0].contains(evt.relatedTarget);
 
-          if (pointerMoved) {
+          // Until the pointer position is known, only an entry from outside
+          // the results is certain to be a movement of the pointer.
+          if (lastMouseX == null ? entered : moved) {
             keyboardScrolled = false;
           }
 

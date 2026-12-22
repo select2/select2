@@ -694,3 +694,97 @@ QUnit.test(
     );
   }
 );
+
+QUnit.test(
+  'keyboard scrolling keeps the first mouseenter from outside the results',
+  function (assert) {
+    var $ = require('jquery');
+    var Options = require('select2/options');
+    var Results = require('select2/results');
+
+    var $select = $('<select></select>');
+    var $parent = $('<div></div>');
+    var $container = $('<span></span>');
+    var container = new MockContainer();
+
+    $parent.appendTo($('#qunit-fixture'));
+    $select.appendTo($parent);
+
+    var results = new Results($select, new Options({}));
+    results.data = {};
+    results.data.current = function (callback) {
+      callback([]);
+    };
+
+    results.$results = results.render();
+    results.$results.css({
+      maxHeight: '50px',
+      overflowY: 'auto',
+      display: 'block'
+    });
+    results.$results.appendTo($parent);
+    results.bind(container, $container);
+
+    results.on('results:focus', function (params) {
+      params.element[0].classList.add('select2-results__option--highlighted');
+      params.element[0].setAttribute('aria-selected', 'true');
+    });
+
+    var items = [];
+    for (var i = 0; i < 10; i++) {
+      items.push({ id: String(i), text: 'Option ' + i });
+    }
+    results.append({ results: [{ text: 'Group', children: items }] });
+
+    var outside = $parent[0];
+    var label = results.$results.find('.select2-results__group')[0];
+    var $options = results.$results.find(
+      '.select2-results__option--selectable'
+    );
+
+    var dispatch = function (type, target, relatedTarget, clientY) {
+      target.dispatchEvent(
+        new window.MouseEvent(type, {
+          bubbles: true,
+          clientX: 20,
+          clientY: clientY,
+          relatedTarget: relatedTarget
+        })
+      );
+    };
+
+    var scrollWithKeyboard = function () {
+      for (var step = 0; step < 5; step++) {
+        container.trigger('results:next');
+      }
+    };
+
+    scrollWithKeyboard();
+    dispatch('mouseover', $options[1], outside, 20);
+
+    assert.ok(
+      $options.eq(1).hasClass('select2-results__option--highlighted'),
+      'Entering an option from outside should highlight it'
+    );
+
+    dispatch('mouseout', $options[1], outside, 20);
+    dispatch('mouseover', label, outside, 5);
+    scrollWithKeyboard();
+    dispatch('mouseover', $options[2], label, 30);
+
+    assert.ok(
+      $options.eq(2).hasClass('select2-results__option--highlighted'),
+      'Entering an option through a group label should highlight it'
+    );
+
+    dispatch('mouseover', label, $options[2], 5);
+    dispatch('mousemove', label, null, 8);
+    scrollWithKeyboard();
+    dispatch('mouseover', $options[3], label, 8);
+
+    assert.ok(
+      $options.eq(7).hasClass('select2-results__option--highlighted'),
+      'An option scrolled under the resting pointer should not be highlighted'
+    );
+  }
+);
