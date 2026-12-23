@@ -50,9 +50,27 @@ define(['jquery', '../utils'], function ($, Utils) {
       });
     }
 
+    // Returns false when the maximum number of items is already selected
+    function selectToken(data) {
+      var selected = false;
+
+      function selectItem() {
+        createAndSelect(data);
+        selected = true;
+      }
+
+      if (self._checkIfMaximumSelected) {
+        self._checkIfMaximumSelected(selectItem);
+      } else {
+        selectItem();
+      }
+
+      return selected;
+    }
+
     params.term = params.term || '';
 
-    var tokenData = this.tokenizer(params, this.options, createAndSelect);
+    var tokenData = this.tokenizer(params, this.options, selectToken);
 
     if (tokenData.term !== params.term) {
       // Replace the search term if we have the search box
@@ -102,7 +120,10 @@ define(['jquery', '../utils'], function ($, Utils) {
         continue;
       }
 
-      callback(data);
+      // Keep the rest of the term if the token could not be selected
+      if (callback(data) === false) {
+        break;
+      }
 
       // Reset the term to not include the tokenized portion
       term = term.substr(i + 1) || '';

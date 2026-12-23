@@ -229,3 +229,71 @@ QUnit.test('works with multiple tokens given', function (assert) {
     'The two new tags should have been created'
   );
 });
+
+QUnit.test('respects the maximum selection length', function (assert) {
+  assert.expect(4);
+
+  var SelectData = require('select2/data/select');
+  var MaximumSelectionLength = require('select2/data/maximumSelectionLength');
+  var Tokenizer = require('select2/data/tokenizer');
+  var Tags = require('select2/data/tags');
+
+  var Options = require('select2/options');
+  var Utils = require('select2/utils');
+
+  var $ = require('jquery');
+
+  var TokenizedSelect = Utils.Decorate(
+    Utils.Decorate(Utils.Decorate(SelectData, MaximumSelectionLength), Tags),
+    Tokenizer
+  );
+  var $select = $('#qunit-fixture .multiple');
+  var $search = $('<textarea></textarea>');
+
+  var options = new Options({
+    tags: true,
+    tokenSeparators: [','],
+    maximumSelectionLength: 2
+  });
+
+  var container = new MockContainer();
+  container.dropdown = {};
+  container.selection = { $search: $search };
+
+  var $container = $('<div></div>');
+
+  var data = new TokenizedSelect($select, options);
+  data.bind(container, $container);
+
+  data.on('select', function (params) {
+    data.select(params.data);
+  });
+
+  data.on('results:message', function (params) {
+    assert.equal(
+      params.message,
+      'maximumSelected',
+      'The message should be displayed'
+    );
+  });
+
+  data.query(
+    {
+      term: 'first,second,third,fourth'
+    },
+    function () {
+      assert.ok(false, 'The results should not be queried');
+    }
+  );
+
+  assert.deepEqual(
+    $select.val(),
+    ['first', 'second'],
+    'Only the allowed number of tokens should be selected'
+  );
+  assert.equal(
+    $search.val(),
+    'third,fourth',
+    'The tokens which were not selected should be kept'
+  );
+});
