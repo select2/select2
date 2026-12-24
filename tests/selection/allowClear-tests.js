@@ -136,6 +136,34 @@ QUnit.test('clicking clear will set the placeholder value', function (assert) {
   );
 });
 
+QUnit.test('clicking clear closes another open dropdown', function (assert) {
+  require('jquery.select2');
+
+  var $first = $('#qunit-fixture .single-with-placeholder').val('One');
+  var $second = $('#qunit-fixture .single');
+
+  $first.select2({
+    allowClear: true,
+    placeholder: { id: 'placeholder', text: 'Select' }
+  });
+  $second.select2().select2('open');
+
+  var first = $first.data('select2');
+  var second = $second.data('select2');
+  assert.ok(second.isOpen(), 'The second dropdown is open');
+
+  first.$selection
+    .find('.select2-selection__clear span')
+    .trigger($.Event('mousedown', { which: 1 }));
+
+  assert.notOk(second.isOpen(), 'The second dropdown closes');
+  assert.equal($first.val(), 'placeholder', 'The first selection is cleared');
+  assert.ok(first.isOpen(), 'The first dropdown opens');
+
+  $first.select2('destroy');
+  $second.select2('destroy');
+});
+
 QUnit.test('clicking clear will trigger the unselect event', function (assert) {
   assert.expect(4);
 
