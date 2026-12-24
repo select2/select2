@@ -232,6 +232,57 @@ QUnit.test(
   }
 );
 
+QUnit.module('select2 clicking a selected tag');
+
+function clickResult(html, options, term) {
+  var $select = $(html);
+
+  $('#qunit-fixture').append($select);
+
+  var select = new Select2($select, options);
+
+  select.open();
+  select.selection.trigger('query', { term: term });
+
+  select.$results.find('.select2-results__option--selected').trigger('mouseup');
+
+  return { $select: $select, select: select };
+}
+
+var tagsHtml =
+  '<select multiple>' +
+  '<option selected>Tag A</option>' +
+  '<option selected>Tag B</option>' +
+  '</select>';
+
+QUnit.test('the tag is kept when its name was typed', function (assert) {
+  ['Tag A', 'tag a', 'Tag A '].forEach(function (term) {
+    var result = clickResult(tagsHtml, { tags: true }, term);
+
+    assert.deepEqual(
+      result.$select.val(),
+      ['Tag A', 'Tag B'],
+      'The selection should not change for "' + term + '"'
+    );
+    assert.notOk(result.select.isOpen(), 'The dropdown should be closed');
+
+    result.select.destroy();
+  });
+});
+
+QUnit.test('the tag is removed when only a part was typed', function (assert) {
+  // A partial term also offers a new tag, which is not selected
+  var result = clickResult(tagsHtml, { tags: true }, 'ag A');
+
+  assert.deepEqual(result.$select.val(), ['Tag B']);
+});
+
+QUnit.test('the option is removed when tags are disabled', function (assert) {
+  var result = clickResult(tagsHtml, {}, 'Tag A');
+
+  assert.deepEqual(result.$select.val(), ['Tag B']);
+});
+
 QUnit.module('select2 disabled state');
 
 QUnit.test(
