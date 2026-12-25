@@ -522,3 +522,269 @@ QUnit.test(
     );
   }
 );
+
+QUnit.test(
+  'keyboard scrolling ignores mouseenter at unchanged pointer coordinates',
+  function (assert) {
+    var $ = require('jquery');
+    var Options = require('select2/options');
+    var Results = require('select2/results');
+
+    var $select = $('<select></select>');
+    var $parent = $('<div></div>');
+    var $container = $('<span></span>');
+    var container = new MockContainer();
+
+    $parent.appendTo($('#qunit-fixture'));
+    $select.appendTo($parent);
+
+    var results = new Results($select, new Options({}));
+    results.data = {};
+    results.data.current = function (callback) {
+      callback([]);
+    };
+
+    results.$results = results.render();
+    results.$results.css({
+      maxHeight: '50px',
+      overflowY: 'auto',
+      display: 'block'
+    });
+    results.$results.appendTo($parent);
+    results.bind(container, $container);
+
+    results.on('results:focus', function (params) {
+      params.element[0].classList.add('select2-results__option--highlighted');
+      params.element[0].setAttribute('aria-selected', 'true');
+    });
+
+    var items = [];
+    for (var i = 0; i < 10; i++) {
+      items.push({ id: String(i), text: 'Option ' + i });
+    }
+    results.append({ results: items });
+
+    var $options = results.$results.find(
+      '.select2-results__option--selectable'
+    );
+
+    $options[0].dispatchEvent(
+      new window.MouseEvent('mouseover', {
+        bubbles: true,
+        clientX: 20,
+        clientY: 20,
+        relatedTarget: results.$results[0]
+      })
+    );
+
+    assert.ok(
+      $options.eq(0).hasClass('select2-results__option--highlighted'),
+      'Option 0 should be highlighted after initial hover'
+    );
+
+    for (var step = 0; step < 5; step++) {
+      container.trigger('results:next');
+    }
+
+    assert.ok(
+      $options.eq(5).hasClass('select2-results__option--highlighted'),
+      'Option 5 should be highlighted after five ArrowDown steps'
+    );
+
+    // Simulate browser mouseover/mouseenter fired by scroll under a stationary pointer
+    $options[2].dispatchEvent(
+      new window.MouseEvent('mouseover', {
+        bubbles: true,
+        clientX: 20,
+        clientY: 20,
+        relatedTarget: $options[0]
+      })
+    );
+
+    assert.ok(
+      $options.eq(5).hasClass('select2-results__option--highlighted'),
+      'Scroll-induced mouseenter at unchanged coordinates should not steal highlight'
+    );
+    assert.notOk(
+      $options.eq(2).hasClass('select2-results__option--highlighted'),
+      'Hovered option under stationary pointer should not become highlighted'
+    );
+
+    // Real pointer movement should restore hover highlighting
+    $options[2].dispatchEvent(
+      new window.MouseEvent('mousemove', {
+        bubbles: true,
+        clientX: 25,
+        clientY: 25
+      })
+    );
+
+    assert.ok(
+      $options.eq(2).hasClass('select2-results__option--highlighted'),
+      'Moving the pointer should highlight the hovered option again'
+    );
+  }
+);
+
+QUnit.test(
+  'keyboard scrolling ignores stationary mouseenter when no prior mousemove occurred',
+  function (assert) {
+    var $ = require('jquery');
+    var Options = require('select2/options');
+    var Results = require('select2/results');
+
+    var $select = $('<select></select>');
+    var $parent = $('<div></div>');
+    var $container = $('<span></span>');
+    var container = new MockContainer();
+
+    $parent.appendTo($('#qunit-fixture'));
+    $select.appendTo($parent);
+
+    var results = new Results($select, new Options({}));
+    results.data = {};
+    results.data.current = function (callback) {
+      callback([]);
+    };
+
+    results.$results = results.render();
+    results.$results.css({
+      maxHeight: '50px',
+      overflowY: 'auto',
+      display: 'block'
+    });
+    results.$results.appendTo($parent);
+    results.bind(container, $container);
+
+    results.on('results:focus', function (params) {
+      params.element[0].classList.add('select2-results__option--highlighted');
+      params.element[0].setAttribute('aria-selected', 'true');
+    });
+
+    var items = [];
+    for (var i = 0; i < 10; i++) {
+      items.push({ id: String(i), text: 'Option ' + i });
+    }
+    results.append({ results: items });
+
+    var $options = results.$results.find(
+      '.select2-results__option--selectable'
+    );
+
+    for (var step = 0; step < 5; step++) {
+      container.trigger('results:next');
+    }
+
+    $options[1].dispatchEvent(
+      new window.MouseEvent('mouseover', {
+        bubbles: true,
+        clientX: 20,
+        clientY: 20,
+        relatedTarget: $options[0]
+      })
+    );
+
+    assert.ok(
+      $options.eq(4).hasClass('select2-results__option--highlighted'),
+      'Keyboard highlight should remain intact after scroll-induced mouseenter'
+    );
+    assert.notOk(
+      $options.eq(1).hasClass('select2-results__option--highlighted'),
+      'Stationary pointer option should not steal highlight'
+    );
+  }
+);
+
+QUnit.test(
+  'keyboard scrolling keeps the first mouseenter from outside the results',
+  function (assert) {
+    var $ = require('jquery');
+    var Options = require('select2/options');
+    var Results = require('select2/results');
+
+    var $select = $('<select></select>');
+    var $parent = $('<div></div>');
+    var $container = $('<span></span>');
+    var container = new MockContainer();
+
+    $parent.appendTo($('#qunit-fixture'));
+    $select.appendTo($parent);
+
+    var results = new Results($select, new Options({}));
+    results.data = {};
+    results.data.current = function (callback) {
+      callback([]);
+    };
+
+    results.$results = results.render();
+    results.$results.css({
+      maxHeight: '50px',
+      overflowY: 'auto',
+      display: 'block'
+    });
+    results.$results.appendTo($parent);
+    results.bind(container, $container);
+
+    results.on('results:focus', function (params) {
+      params.element[0].classList.add('select2-results__option--highlighted');
+      params.element[0].setAttribute('aria-selected', 'true');
+    });
+
+    var items = [];
+    for (var i = 0; i < 10; i++) {
+      items.push({ id: String(i), text: 'Option ' + i });
+    }
+    results.append({ results: [{ text: 'Group', children: items }] });
+
+    var outside = $parent[0];
+    var label = results.$results.find('.select2-results__group')[0];
+    var $options = results.$results.find(
+      '.select2-results__option--selectable'
+    );
+
+    var dispatch = function (type, target, relatedTarget, clientY) {
+      target.dispatchEvent(
+        new window.MouseEvent(type, {
+          bubbles: true,
+          clientX: 20,
+          clientY: clientY,
+          relatedTarget: relatedTarget
+        })
+      );
+    };
+
+    var scrollWithKeyboard = function () {
+      for (var step = 0; step < 5; step++) {
+        container.trigger('results:next');
+      }
+    };
+
+    scrollWithKeyboard();
+    dispatch('mouseover', $options[1], outside, 20);
+
+    assert.ok(
+      $options.eq(1).hasClass('select2-results__option--highlighted'),
+      'Entering an option from outside should highlight it'
+    );
+
+    dispatch('mouseout', $options[1], outside, 20);
+    dispatch('mouseover', label, outside, 5);
+    scrollWithKeyboard();
+    dispatch('mouseover', $options[2], label, 30);
+
+    assert.ok(
+      $options.eq(2).hasClass('select2-results__option--highlighted'),
+      'Entering an option through a group label should highlight it'
+    );
+
+    dispatch('mouseover', label, $options[2], 5);
+    dispatch('mousemove', label, null, 8);
+    scrollWithKeyboard();
+    dispatch('mouseover', $options[3], label, 8);
+
+    assert.ok(
+      $options.eq(7).hasClass('select2-results__option--highlighted'),
+      'An option scrolled under the resting pointer should not be highlighted'
+    );
+  }
+);
