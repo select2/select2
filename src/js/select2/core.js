@@ -195,6 +195,12 @@ define(['jquery', './options', './utils', './keys'], function (
       self.trigger('focus', evt);
     });
 
+    if (this.$element.is('select:not([multiple])')) {
+      this.$element.on('click.select2', function preventNativePicker(evt) {
+        evt.preventDefault();
+      });
+    }
+
     this._syncA = Utils.bind(this._syncAttributes, this);
     this._syncS = Utils.bind(this._syncSubtree, this);
 

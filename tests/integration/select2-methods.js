@@ -232,6 +232,43 @@ QUnit.test(
   }
 );
 
+QUnit.module('select2 native picker');
+
+QUnit.test(
+  'the hidden single select cancels forwarded clicks',
+  function (assert) {
+    var $fixture = $('#qunit-fixture');
+    var $label = $(
+      '<label>State <select><option>Alabama</option></select></label>'
+    );
+    var $select = $label.find('select');
+
+    $fixture.append($label);
+    $select.select2();
+
+    assert.notOk(
+      $select[0].dispatchEvent(
+        new window.MouseEvent('click', { cancelable: true })
+      ),
+      'Select2 cancels the native picker click'
+    );
+    assert.equal(
+      $fixture.find('[role="combobox"]').attr('aria-expanded'),
+      'false',
+      'The forwarded click does not toggle the Select2 dropdown'
+    );
+
+    $select.select2('destroy');
+
+    assert.ok(
+      $select[0].dispatchEvent(
+        new window.MouseEvent('click', { cancelable: true })
+      ),
+      'The native picker works again after destroying Select2'
+    );
+  }
+);
+
 QUnit.module('select2 disabled state');
 
 QUnit.test(
