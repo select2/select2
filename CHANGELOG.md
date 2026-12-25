@@ -7,6 +7,10 @@
 - Label single-select comboboxes from the field's `<label>` element instead of referencing their own rendered value as the accessible name (#6510)
 - Label multiple-select comboboxes from the field's `<label>` element when no explicit `aria-label` / `aria-labelledby` is set, to aid screen readers (#6510)
 
+### Bug fixes
+
+- Update the disabled state when a fieldset around the original select is enabled or disabled after initialization (#2030)
+
 ### Translations
 
 - Add Tajik translation (`tg`) (#6514)

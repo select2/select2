@@ -273,3 +273,73 @@ QUnit.test('a select inside an enabled fieldset is enabled', function (assert) {
 
   assert.notOk(select.isDisabled(), 'Select2 should be enabled');
 });
+
+QUnit.test(
+  'enabling the fieldset after initialization enables the select',
+  function (assert) {
+    var asyncDone = assert.async();
+
+    var $fieldset = $(
+      '<fieldset disabled>' +
+        '<select><option>One</option></select>' +
+        '</fieldset>'
+    );
+
+    $('#qunit-fixture').append($fieldset);
+
+    var select = new Select2($fieldset.find('select'), new Options({}));
+
+    // Initializing changes the select, which synchronizes the state once more
+    window.setTimeout(function () {
+      assert.ok(select.isDisabled(), 'Select2 should be disabled at first');
+
+      $fieldset[0].disabled = false;
+
+      window.setTimeout(function () {
+        assert.notOk(select.isDisabled(), 'Select2 should be enabled');
+
+        assert.notOk(
+          select.$container[0].classList.contains(
+            'select2-container--disabled'
+          ),
+          'The container should not be marked as disabled'
+        );
+
+        asyncDone();
+      }, 0);
+    }, 0);
+  }
+);
+
+QUnit.test(
+  'disabling an outer fieldset after initialization disables the select',
+  function (assert) {
+    var asyncDone = assert.async();
+
+    var $fieldset = $(
+      '<fieldset>' +
+        '<fieldset><select><option>One</option></select></fieldset>' +
+        '</fieldset>'
+    );
+
+    $('#qunit-fixture').append($fieldset);
+
+    var select = new Select2($fieldset.find('select'), new Options({}));
+
+    // Initializing changes the select, which synchronizes the state once more
+    window.setTimeout(function () {
+      select.open();
+
+      assert.ok(select.isOpen(), 'The dropdown should be open at first');
+
+      $fieldset[0].disabled = true;
+
+      window.setTimeout(function () {
+        assert.ok(select.isDisabled(), 'Select2 should be disabled');
+        assert.notOk(select.isOpen(), 'The dropdown should be closed');
+
+        asyncDone();
+      }, 0);
+    }, 0);
+  }
+);

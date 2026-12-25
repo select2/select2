@@ -207,6 +207,13 @@ define(['jquery', './options', './utils', './keys'], function (
       childList: true,
       subtree: false
     });
+
+    this.$element.parents('fieldset').each(function () {
+      self._observer.observe(this, {
+        attributes: true,
+        attributeFilter: ['disabled']
+      });
+    });
   };
 
   Select2.prototype._registerDataEvents = function () {
