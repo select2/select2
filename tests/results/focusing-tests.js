@@ -522,3 +522,52 @@ QUnit.test(
     );
   }
 );
+
+QUnit.test(
+  'results:toggle is blocked while an AJAX query is in progress',
+  function (assert) {
+    var $ = require('jquery');
+
+    var Options = require('select2/options');
+    var Results = require('select2/results');
+
+    var results = new Results($('<select></select>'), new Options({}));
+    var container = new MockContainer();
+    var selected = [];
+
+    results.data = {
+      current: function (callback) {
+        callback([]);
+      }
+    };
+
+    results.render();
+    results.bind(container, $('<span></span>'));
+
+    results.on('select', function (params) {
+      selected.push(params.data.id);
+    });
+
+    // Simulate results from a previous search being present
+    results.append({ results: [{ id: 'old', text: 'Old' }] });
+    results.$results
+      .find('li')
+      .addClass('select2-results__option--highlighted');
+
+    container.trigger('query', {});
+    container.trigger('results:toggle', {});
+
+    assert.deepEqual(selected, [], 'Blocked while a query is in progress');
+
+    container.trigger('results:all', {
+      data: { results: [{ id: 'new', text: 'New' }] }
+    });
+    results.$results
+      .find('li')
+      .addClass('select2-results__option--highlighted');
+
+    container.trigger('results:toggle', {});
+
+    assert.deepEqual(selected, ['new'], 'Works once the query has completed');
+  }
+);

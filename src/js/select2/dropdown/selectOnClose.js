@@ -26,6 +26,10 @@ define(['../utils'], function (Utils) {
       }
     }
 
+    if (this._queryInProgress) {
+      return;
+    }
+
     var $highlightedResults = this.getHighlightedResults();
 
     // Only select highlighted results

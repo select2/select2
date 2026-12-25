@@ -169,3 +169,41 @@ QUnit.test('does not select when disabled', function (assert) {
 
   assert.strictEqual(selected, 0, 'No selection when disabled');
 });
+
+QUnit.test('does not select while a query is in progress', function (assert) {
+  var selected = 0;
+  var $element = $('<select></select>');
+  var select = new ModifiedResults(
+    $element,
+    new Options({ selectOnClose: true }),
+    new SelectData($element)
+  );
+  var $dropdown = select.render();
+  var container = new MockContainer();
+  select.bind(container, $('<div></div>'));
+
+  select.on('select', function () {
+    selected++;
+  });
+
+  select.append({
+    results: [{ id: '1', text: 'Test' }]
+  });
+  $dropdown.find('li').addClass('select2-results__option--highlighted');
+
+  container.trigger('query', {});
+  container.trigger('close');
+
+  assert.strictEqual(selected, 0, 'No selection while a query is in progress');
+
+  container.trigger('results:all', {
+    data: {
+      results: [{ id: '2', text: 'Test 2' }]
+    }
+  });
+  $dropdown.find('li').addClass('select2-results__option--highlighted');
+
+  container.trigger('close');
+
+  assert.strictEqual(selected, 1, 'Selection once the query has completed');
+});
