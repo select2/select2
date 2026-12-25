@@ -57,6 +57,10 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
       self.$search[0].focus({ preventScroll: true });
     });
 
+    container.on('select', function () {
+      self._clearSearchAfterSelect();
+    });
+
     container.on('enable', function () {
       self.$search[0].disabled = false;
 
@@ -225,6 +229,18 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
     }
 
     this._keyUpPrevented = false;
+  };
+
+  Search.prototype._clearSearchAfterSelect = function () {
+    // The search is normally cleared when the dropdown closes. With
+    // closeOnSelect: false the dropdown stays open after a selection, so clear
+    // the search here and query again to show the full list of results.
+    if (this.options.get('closeOnSelect') || this.$search.val() === '') {
+      return;
+    }
+
+    this.$search.val('');
+    this.handleSearch();
   };
 
   Search.prototype.searchRemoveChoice = function (decorated, item) {

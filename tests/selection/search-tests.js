@@ -365,3 +365,90 @@ QUnit.test('close does not scroll to the search', function (assert) {
     'After close, focus must be set to the search'
   );
 });
+
+QUnit.test(
+  'select clears the search when the dropdown stays open',
+  function (assert) {
+    var $container = $('#qunit-fixture .event-container');
+    var container = new MockContainer();
+
+    var CustomSelection = Utils.Decorate(MultipleSelection, InlineSearch);
+
+    var $element = $('#qunit-fixture .multiple');
+    var selection = new CustomSelection(
+      $element,
+      new Options({ closeOnSelect: false })
+    );
+
+    var $selection = selection.render();
+    selection.bind(container, $container);
+
+    // Update the selection so the search is rendered
+    selection.update([]);
+
+    var $search = $selection.find('textarea');
+    $search.val('Ala');
+
+    var queries = [];
+
+    selection.on('query', function (params) {
+      queries.push(params.term);
+    });
+
+    container.trigger('select', {
+      data: {
+        id: 'AK',
+        text: 'Alaska'
+      }
+    });
+
+    assert.equal($search.val(), '', 'The search should be cleared');
+    assert.deepEqual(
+      queries,
+      [''],
+      'The results should be queried again without the old search term'
+    );
+  }
+);
+
+QUnit.test(
+  'select leaves the search to close when the dropdown closes',
+  function (assert) {
+    var $container = $('#qunit-fixture .event-container');
+    var container = new MockContainer();
+
+    var CustomSelection = Utils.Decorate(MultipleSelection, InlineSearch);
+
+    var $element = $('#qunit-fixture .multiple');
+    var selection = new CustomSelection($element, options);
+
+    var $selection = selection.render();
+    selection.bind(container, $container);
+
+    // Update the selection so the search is rendered
+    selection.update([]);
+
+    var $search = $selection.find('textarea');
+    $search.val('Ala');
+
+    selection.on('query', function () {
+      assert.ok(
+        false,
+        'No query should be made for a dropdown that is closing'
+      );
+    });
+
+    container.trigger('select', {
+      data: {
+        id: 'AK',
+        text: 'Alaska'
+      }
+    });
+
+    assert.equal(
+      $search.val(),
+      'Ala',
+      'The search is cleared by the close that follows, not by the select'
+    );
+  }
+);
