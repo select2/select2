@@ -45,3 +45,14 @@ QUnit.test('overrides initialized data', function (assert) {
   assert.equal(options.get('override'), 'yes');
   assert.equal(options.get('data'), 'yes');
 });
+
+QUnit.test('replaces class instances', function (assert) {
+  var $test = $('<select data-dropdown-parent="#modal"></select>');
+  var parent = document.createElement('div');
+  var $parent = $(parent);
+
+  var options = new Options({ dropdownParent: $parent }, $test);
+
+  assert.equal(options.get('dropdownParent'), '#modal');
+  assert.strictEqual($parent[0], parent, 'The instance is not modified');
+});

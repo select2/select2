@@ -105,14 +105,25 @@ define(['jquery'], function ($) {
     return DecoratedClass;
   };
 
+  // Class instances also have the `[object Object]` tag, so check the prototype
+  // too. Comparing with `Object.prototype` would miss objects from other frames.
   function isPlainObject(obj) {
-    return Object.prototype.toString.call(obj) === '[object Object]';
+    if (Object.prototype.toString.call(obj) !== '[object Object]') {
+      return false;
+    }
+
+    var proto = Object.getPrototypeOf(obj);
+
+    return proto === null || Object.getPrototypeOf(proto) === null;
   }
+
+  Utils.isPlainObject = isPlainObject;
 
   // Shallow-merge the enumerable own properties of one or more source objects
   // into `target`. Returns `target`. An IE11-compatible replacement for
   // jQuery's `$.extend()` without the deep flag. Functions and other
-  // non-plain values are copied by reference, not cloned.
+  // non-plain values are copied by reference, not cloned. Undefined values are
+  // skipped.
   Utils.extend = function (target) {
     var args = arguments;
     var i;
@@ -129,7 +140,9 @@ define(['jquery'], function ($) {
           continue;
         }
 
-        target[key] = source[key];
+        if (source[key] !== undefined) {
+          target[key] = source[key];
+        }
       }
     }
 

@@ -481,3 +481,45 @@ QUnit.test(
     assert.equal($select.val(), 'Second');
   }
 );
+
+QUnit.test('class instances on an item are kept', function (assert) {
+  var $select = $('#qunit-fixture .single-empty');
+
+  var $icon = $('<i></i>');
+
+  var options = new Options({
+    data: [
+      {
+        text: 'Group',
+        children: [
+          {
+            id: 'one',
+            text: 'One',
+            $icon: $icon
+          },
+          {
+            id: 'two',
+            text: 'Two'
+          }
+        ]
+      }
+    ]
+  });
+
+  var data = new ArrayData($select, options);
+
+  var container = new MockContainer();
+  data.bind(container, $('<div></div>'));
+
+  data.current(function (val) {
+    assert.strictEqual(val[0].$icon, $icon, 'The selection has the instance');
+  });
+
+  data.query({ term: 'one' }, function (data) {
+    assert.strictEqual(
+      data.results[0].children[0].$icon,
+      $icon,
+      'The matching result has the instance'
+    );
+  });
+});

@@ -234,3 +234,25 @@ QUnit.test(
     );
   }
 );
+
+QUnit.test('query does not send `q` without a term', function (assert) {
+  assert.expect(1);
+
+  var AjaxData = require('select2/data/ajax');
+  var Options = require('select2/options');
+  var $ = require('jquery');
+
+  var $select = $('#qunit-fixture .single-empty');
+
+  var options = new Options({
+    ajax: {
+      transport: function (params) {
+        assert.deepEqual(params.data, { _type: 'query' });
+      }
+    }
+  });
+
+  var data = new AjaxData($select, options);
+
+  data.query({ _type: 'query' }, function () {});
+});
