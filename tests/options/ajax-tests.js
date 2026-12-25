@@ -234,3 +234,130 @@ QUnit.test(
     );
   }
 );
+QUnit.test('length warnings cancel delayed queries', function (assert) {
+  var done = assert.async();
+  var Options = require('select2/options');
+  var $ = require('jquery');
+  var requests = [];
+  var messages = [];
+  var options = new Options({
+    minimumInputLength: 3,
+    ajax: {
+      delay: 10,
+      transport: function (params, success) {
+        requests.push(params.data.q);
+        success({ results: [] });
+      }
+    }
+  });
+  var DataAdapter = options.get('dataAdapter');
+  var data = new DataAdapter($('#qunit-fixture .single-empty'), options);
+  var container = new MockContainer();
+  data.bind(container, $('<div></div>'));
+  data.on('results:message', function (params) {
+    messages.push(params.message);
+    container.trigger('results:message', params);
+  });
+
+  data.query({ term: 'abc' }, function () {
+    assert.ok(false, 'The superseded query should not return results');
+  });
+  data.query({ term: 'a' }, function () {});
+
+  window.setTimeout(function () {
+    assert.deepEqual(requests, [], 'The delayed request was cancelled');
+    assert.deepEqual(messages, ['inputTooShort']);
+
+    data.query({ term: 'abcd' }, function () {
+      assert.deepEqual(requests, ['abcd'], 'A later valid query still runs');
+      done();
+    });
+  }, 30);
+});
+
+QUnit.test('length warnings abort active queries', function (assert) {
+  var Options = require('select2/options');
+  var $ = require('jquery');
+  var aborted = 0;
+  var messages = [];
+  var options = new Options({
+    minimumInputLength: 1,
+    ajax: {
+      transport: function (params, success, failure) {
+        return {
+          abort: function () {
+            aborted++;
+            success({ results: [] });
+            failure('error');
+          }
+        };
+      }
+    }
+  });
+  var DataAdapter = options.get('dataAdapter');
+  var data = new DataAdapter($('#qunit-fixture .single-empty'), options);
+  var container = new MockContainer();
+  data.bind(container, $('<div></div>'));
+  data.on('results:message', function (params) {
+    messages.push(params.message);
+    container.trigger('results:message', params);
+  });
+
+  data.query({ term: 'a' }, function () {
+    assert.ok(false, 'A callback fired during abort should be ignored');
+  });
+  data.query({ term: '' }, function () {});
+
+  assert.equal(aborted, 1, 'The active request was aborted');
+  assert.deepEqual(messages, ['inputTooShort'], 'The warning is preserved');
+});
+
+QUnit.test(
+  'length warnings invalidate non-abortable queries',
+  function (assert) {
+    var Options = require('select2/options');
+    var $ = require('jquery');
+    var requests = [];
+    var messages = [];
+    var results = [];
+    var options = new Options({
+      minimumInputLength: 3,
+      ajax: {
+        transport: function (params, success, failure) {
+          requests.push({ success: success, failure: failure });
+          return {};
+        }
+      }
+    });
+    var DataAdapter = options.get('dataAdapter');
+    var data = new DataAdapter($('#qunit-fixture .single-empty'), options);
+    var container = new MockContainer();
+    data.bind(container, $('<div></div>'));
+    data.on('results:message', function (params) {
+      messages.push(params.message);
+      container.trigger('results:message', params);
+    });
+
+    function receive(response) {
+      results.push(response.results[0].id);
+    }
+
+    data.query({ term: 'abc' }, receive);
+    data.query({ term: 'a' }, receive);
+    requests[0].success({ results: [{ id: 'old', text: 'Old' }] });
+    requests[0].failure('timeout');
+
+    assert.deepEqual(results, [], 'Late results do not replace the warning');
+    assert.deepEqual(messages, ['inputTooShort'], 'Late errors stay silent');
+
+    data.query({ term: 'abcd' }, receive);
+    requests[0].success({ results: [{ id: 'old', text: 'Old' }] });
+    requests[1].success({ results: [{ id: 'new', text: 'New' }] });
+
+    assert.deepEqual(
+      results,
+      ['new'],
+      'Only the current query returns results'
+    );
+  }
+);
