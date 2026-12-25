@@ -402,6 +402,42 @@ QUnit.test('optgroup tags are marked with children', function (assert) {
   });
 });
 
+QUnit.test(
+  'optgroup children share the data of their options',
+  function (assert) {
+    var $select = $(
+      '<select multiple>' +
+        '<optgroup label="Group">' +
+        '<option value="one" selected>One</option>' +
+        '</optgroup>' +
+        '</select>'
+    );
+
+    $('#qunit-fixture').append($select);
+
+    var data = new SelectData($select, selectOptions);
+
+    data.query({}, function (data) {
+      assert.ok(
+        data.results[0].children[0].selected,
+        'The option should be selected before it is unselected'
+      );
+    });
+
+    // Unselect with the data of the option, as the remove button of a choice does
+    data.current(function (current) {
+      data.unselect(current[0]);
+    });
+
+    data.query({}, function (data) {
+      assert.notOk(
+        data.results[0].children[0].selected,
+        'The optgroup child should no longer be marked as selected'
+      );
+    });
+  }
+);
+
 QUnit.test('empty optgroups are still shown when queried', function (assert) {
   var $select = $('#qunit-fixture .groups');
 
