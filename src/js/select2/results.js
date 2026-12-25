@@ -327,6 +327,10 @@ define(['jquery', './utils'], function ($, Utils) {
         return;
       }
 
+      if (self._queryInProgress) {
+        return;
+      }
+
       $highlighted.trigger('mouseup');
     });
 
