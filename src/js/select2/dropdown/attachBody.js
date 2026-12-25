@@ -200,17 +200,21 @@ define(['jquery', '../utils'], function ($, Utils) {
       $offsetParent = $offsetParent.offsetParent();
     }
 
-    var parentOffset = {
-      top: 0,
-      left: 0
+    var getParentOffset = function () {
+      if (
+        document.body.contains($offsetParent[0]) ||
+        $offsetParent[0].isConnected
+      ) {
+        return $offsetParent.offset();
+      }
+
+      return {
+        top: 0,
+        left: 0
+      };
     };
 
-    if (
-      document.body.contains($offsetParent[0]) ||
-      $offsetParent[0].isConnected
-    ) {
-      parentOffset = $offsetParent.offset();
-    }
+    var parentOffset = getParentOffset();
 
     css.top -= parentOffset.top;
     css.left -= parentOffset.left;
@@ -241,6 +245,18 @@ define(['jquery', '../utils'], function ($, Utils) {
       this.$container[0].classList.remove('select2-container--above');
       this.$container[0].classList.add('select2-container--' + newDirection);
     }
+
+    this.$dropdownContainer.css(css);
+
+    // Moving the dropdown can remove a scrollbar that it caused, which shifts
+    // the page, so follow the container if it is no longer where it was
+    var newOffset = this.$container.offset();
+    var newParentOffset = getParentOffset();
+
+    css.top += newOffset.top - offset.top;
+    css.top -= newParentOffset.top - parentOffset.top;
+    css.left += newOffset.left - offset.left;
+    css.left -= newParentOffset.left - parentOffset.left;
 
     this.$dropdownContainer.css(css);
   };
