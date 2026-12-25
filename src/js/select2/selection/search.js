@@ -201,15 +201,17 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
   };
 
   Search.prototype.update = function (decorated, data) {
-    var searchHadFocus = this.$search[0] == document.activeElement;
+    // The focus may be on the remove button of a choice, which is redrawn
+    var hadFocus = this.$selection[0].contains(document.activeElement);
 
     this.$search[0].setAttribute('placeholder', '');
 
     decorated.call(this, data);
 
     this.resizeSearch();
-    if (searchHadFocus) {
-      this.$search.trigger('focus');
+    if (hadFocus) {
+      // Don't scroll the page to the search
+      this.$search[0].focus({ preventScroll: true });
     }
   };
 
