@@ -122,9 +122,7 @@ define(['jquery', './defaults', './utils'], function ($, Defaults, Utils) {
         continue;
       }
 
-      if (
-        Object.prototype.toString.call(this.options[key]) === '[object Object]'
-      ) {
+      if (Utils.isPlainObject(this.options[key])) {
         Utils.extend(this.options[key], data[key]);
       } else {
         this.options[key] = data[key];

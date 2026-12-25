@@ -1,5 +1,6 @@
 QUnit.module('Utils - extend');
 
+var $ = require('jquery');
 var Utils = require('select2/utils');
 
 QUnit.test(
@@ -35,6 +36,14 @@ QUnit.test('Utils.extend skips null and undefined sources', function (assert) {
     { a: 1, b: 2 },
     'Null/undefined sources are skipped'
   );
+});
+
+QUnit.test('Utils.extend skips undefined values', function (assert) {
+  var target = { a: 1 };
+
+  Utils.extend(target, { a: undefined, b: undefined, c: null });
+
+  assert.deepEqual(target, { a: 1, c: null }, 'Only undefined is skipped');
 });
 
 QUnit.test('Utils.extend copies functions by reference', function (assert) {
@@ -167,6 +176,35 @@ QUnit.test(
       'Existing array on target is reused'
     );
     assert.deepEqual(target.items, [2], 'Existing array index is overwritten');
+  }
+);
+
+QUnit.test(
+  'Utils.deepExtend copies class instances by reference',
+  function (assert) {
+    function Node() {
+      this.self = this;
+    }
+
+    var node = new Node();
+    var $element = $('<i></i>');
+    var target = { replaced: new Node() };
+
+    Utils.deepExtend(target, {
+      node: node,
+      $element: $element,
+      list: [node],
+      replaced: { a: 1 }
+    });
+
+    assert.strictEqual(target.node, node, 'Instances are not cloned');
+    assert.strictEqual(target.$element, $element, 'jQuery is not cloned');
+    assert.strictEqual(target.list[0], node, 'Array items are not cloned');
+    assert.deepEqual(
+      target.replaced,
+      { a: 1 },
+      'Plain objects are not merged into an instance'
+    );
   }
 );
 
