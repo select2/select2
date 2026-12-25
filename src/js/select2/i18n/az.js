@@ -1,6 +1,9 @@
 define(function () {
   // Azerbaijani
   return {
+    errorLoading: function () {
+      return 'Nəticələri yükləmək mümkün olmadı';
+    },
     inputTooLong: function (args) {
       var overChars = args.input.length - args.maximum;
 
@@ -25,6 +28,12 @@ define(function () {
     },
     removeAllItems: function () {
       return 'Bütün elementləri sil';
+    },
+    removeItem: function () {
+      return 'Elementi sil';
+    },
+    search: function () {
+      return 'Axtar';
     }
   };
 });
