@@ -245,3 +245,75 @@ QUnit.test(
     );
   }
 );
+
+QUnit.test(
+  'dropdown follows the container when placing it shifts the page',
+  function (assert) {
+    var $ = require('jquery');
+    var $select = $('<select></select>');
+    var $page = $('<div></div>');
+    var $parent = $('<div></div>');
+
+    var $container = $('<span>test</span>');
+    var container = new MockContainer();
+
+    $page.appendTo($('#qunit-fixture'));
+    $parent.appendTo($page);
+    $container.appendTo($parent);
+
+    var Utils = require('select2/utils');
+    var Options = require('select2/options');
+
+    var Dropdown = require('select2/dropdown');
+    var AttachBody = require('select2/dropdown/attachBody');
+
+    var DropdownAdapter = Utils.Decorate(Dropdown, AttachBody);
+
+    var dropdown = new DropdownAdapter(
+      $select,
+      new Options({
+        dropdownParent: $parent
+      })
+    );
+
+    var $dropdown = dropdown.render();
+
+    dropdown.bind(container, $container);
+    dropdown.position($dropdown, $container);
+
+    // The test browser hides scrollbars, so shift the page the way that
+    // a disappearing scrollbar does once the dropdown has been placed
+    var placeDropdown = dropdown.$dropdownContainer.css;
+    dropdown.$dropdownContainer.css = function () {
+      placeDropdown.apply(this, arguments);
+      $page.css({ marginTop: '4px', marginLeft: '8px' });
+
+      return this;
+    };
+
+    dropdown._showDropdown();
+
+    assert.deepEqual(
+      dropdown.$dropdownContainer.offset(),
+      {
+        top: $container.offset().top + $container.outerHeight(false),
+        left: $container.offset().left
+      },
+      'The dropdown should be aligned with the shifted container'
+    );
+
+    $page.css({ marginTop: 0, marginLeft: 0 });
+    $parent.css('position', 'relative');
+
+    dropdown._positionDropdown();
+
+    assert.deepEqual(
+      dropdown.$dropdownContainer.offset(),
+      {
+        top: $container.offset().top + $container.outerHeight(false),
+        left: $container.offset().left
+      },
+      'The dropdown should not move twice when its parent shifts as well'
+    );
+  }
+);
