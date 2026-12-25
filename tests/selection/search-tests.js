@@ -365,3 +365,65 @@ QUnit.test('close does not scroll to the search', function (assert) {
     'After close, focus must be set to the search'
   );
 });
+
+QUnit.test('removing a choice does not scroll to search', function (assert) {
+  var Select2 = require('select2/core');
+
+  var options = new Array(21).join('<option selected>One</option>');
+  var $element = $('<select multiple>' + options + '</select>');
+
+  $('#qunit-fixture').append($element);
+
+  var select = new Select2($element);
+  var $selection = select.$selection;
+
+  // Put the search outside of the visible part of the selection
+  $selection.css({ display: 'block', height: '50px', overflow: 'auto' });
+
+  var $remove = $selection.find('.select2-selection__choice__remove');
+
+  $remove[0].focus({ preventScroll: true });
+  $remove[0].click();
+
+  assert.equal($element.val().length, 19, 'The choice must be removed');
+
+  assert.equal(
+    $selection[0].scrollTop,
+    0,
+    'The selection must not scroll to the search'
+  );
+
+  assert.equal(
+    document.activeElement,
+    $selection.find('textarea')[0],
+    'The focus must be set to the search'
+  );
+
+  select.destroy();
+});
+
+QUnit.test('clicking a choice scrolls to the search', function (assert) {
+  var Select2 = require('select2/core');
+
+  var options = new Array(21).join('<option selected>One</option>');
+  var $element = $('<select multiple>' + options + '</select>');
+
+  $('#qunit-fixture').append($element);
+
+  var select = new Select2($element);
+  var $selection = select.$selection;
+
+  // Put the search outside of the visible part of the selection
+  $selection.css({ display: 'block', height: '50px', overflow: 'auto' });
+
+  // Pressing the mouse on a choice focuses the selection
+  $selection[0].focus({ preventScroll: true });
+  $selection.find('.select2-selection__choice__display')[0].click();
+
+  assert.ok(
+    $selection[0].scrollTop > 0,
+    'The selection must scroll to the search'
+  );
+
+  select.destroy();
+});
