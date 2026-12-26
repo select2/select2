@@ -115,6 +115,10 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
       );
     });
 
+    container.on('results:unfocus', function () {
+      self.$selection[0].removeAttribute('aria-activedescendant');
+    });
+
     container.on('selection:update', function (params) {
       self.update(params.data);
     });

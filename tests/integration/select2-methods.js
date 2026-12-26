@@ -273,3 +273,118 @@ QUnit.test('a select inside an enabled fieldset is enabled', function (assert) {
 
   assert.notOk(select.isDisabled(), 'Select2 should be enabled');
 });
+
+QUnit.module('select2 search accessibility');
+
+QUnit.test.each(
+  'aria-activedescendant follows the highlight when filtering',
+  { single: false, multiple: true },
+  function (assert, multiple) {
+    var $fixture = $('#qunit-fixture');
+    var $select = $(
+      '<select>' +
+        '<option>Alpha</option>' +
+        '<option>Beta</option>' +
+        '<option disabled>Gamma</option>' +
+        '</select>'
+    )
+      .prop('multiple', multiple)
+      .appendTo($fixture);
+
+    var select = new Select2($select, { dropdownParent: $fixture });
+    select.open();
+
+    var $search = $fixture.find('.select2-search__field');
+    var attribute = 'aria-activedescendant';
+
+    function checkReferences(id, state) {
+      assert.strictEqual(
+        select.$selection.attr(attribute),
+        id,
+        'Combobox ' + state
+      );
+      assert.strictEqual($search.attr(attribute), id, 'Search field ' + state);
+    }
+
+    function checkHighlight(text) {
+      var $result = select.results.getHighlightedResults();
+      var id = $result.attr('id');
+      assert.strictEqual($result.text(), text, text + ' is highlighted');
+      assert.strictEqual(
+        document.getElementById(id),
+        $result[0],
+        'The ID resolves to the highlighted option'
+      );
+      checkReferences(id, 'points to ' + text);
+    }
+
+    checkHighlight('Alpha');
+
+    $search.val('z').trigger('input');
+    assert.strictEqual(
+      select.$results.find('.select2-results__message').length,
+      1,
+      'The no-results message is shown'
+    );
+    checkReferences(undefined, 'has no active descendant with no matches');
+
+    $search.val('be').trigger('input');
+    checkHighlight('Beta');
+
+    $search.val('g').trigger('input');
+    assert.strictEqual(
+      select.$results.text(),
+      'Gamma',
+      'Only the disabled option matches'
+    );
+    checkReferences(undefined, 'has no active descendant for disabled results');
+
+    $search.val('').trigger('input');
+    checkHighlight('Alpha');
+
+    var messages = [
+      {
+        message: 'inputTooShort',
+        args: { minimum: 2, input: 'a' }
+      },
+      {
+        message: 'inputTooLong',
+        args: { maximum: 2, input: 'alpha' }
+      },
+      {
+        message: 'maximumSelected',
+        args: { maximum: 1 }
+      },
+      {
+        message: 'errorLoading'
+      }
+    ];
+
+    messages.forEach(function (message, index) {
+      select.trigger('results:message', message);
+      assert.strictEqual(
+        select.$results.find('.select2-results__message').length,
+        1,
+        message.message + ' warning is shown'
+      );
+      checkReferences(
+        undefined,
+        'has no active descendant for ' + message.message
+      );
+
+      if (index < messages.length - 1) {
+        $search.val('z').trigger('input');
+        $search.val('').trigger('input');
+        checkHighlight('Alpha');
+      }
+    });
+
+    $search.val('z').trigger('input');
+    $search.val('').trigger('input');
+    checkHighlight('Alpha');
+
+    select.close();
+    checkReferences(undefined, 'has no active descendant after closing');
+    select.destroy();
+  }
+);
