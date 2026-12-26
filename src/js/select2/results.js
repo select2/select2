@@ -452,6 +452,23 @@ define(['jquery', './utils'], function ($, Utils) {
       });
     }
 
+    // Results cannot take the focus, so by default pressing the mouse on one
+    // takes it away from the search box and the keyboard stops working.
+    // Focusable elements added by `templateResult` still have to be able to
+    // take the focus, and to lose it again.
+    var focusable =
+      'a[href], button, input, select, textarea, summary, ' +
+      '[tabindex], [contenteditable]';
+
+    this.$results.on('mousedown', '.select2-results__option', function (evt) {
+      if (
+        $(evt.target).closest(focusable, this).length === 0 &&
+        self.$results[0].querySelector(':focus') === null
+      ) {
+        evt.preventDefault();
+      }
+    });
+
     this.$results.on(
       'mouseup',
       '.select2-results__option--selectable',
