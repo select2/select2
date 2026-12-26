@@ -15,12 +15,26 @@ var AllowClearPlaceholder = Utils.Decorate(
   AllowClear
 );
 
+var AllowClearMultiplePlaceholder = Utils.Decorate(
+  Utils.Decorate(MultipleSelection, Placeholder),
+  AllowClear
+);
+
 var allowClearOptions = new Options({
   placeholder: {
     id: 'placeholder',
     text: 'This is the placeholder'
   },
   allowClear: true
+});
+
+var allowClearMultipleOptions = new Options({
+  placeholder: {
+    id: 'placeholder',
+    text: 'This is the placeholder'
+  },
+  allowClear: true,
+  multiple: true
 });
 
 QUnit.test('clear is not displayed for single placeholder', function (assert) {
@@ -101,12 +115,133 @@ QUnit.test('clear icon should have title displayed', function (assert) {
     }
   ]);
 
+  var $clear = $selection.find('.select2-selection__clear');
+
   assert.equal(
-    $selection.find('.select2-selection__clear').attr('title'),
-    'Remove all items',
-    'The clear icon should have title displayed'
+    $clear.attr('title'),
+    'Remove item',
+    'The clear icon should have the singular title displayed'
+  );
+  assert.equal(
+    $clear.attr('aria-label'),
+    'Remove item',
+    'The clear icon should have the singular aria-label displayed'
   );
 });
+
+QUnit.test(
+  'clear icon should have the plural label for multiple selects',
+  function (assert) {
+    var selection = new AllowClearMultiplePlaceholder(
+      $('#qunit-fixture .multiple'),
+      allowClearMultipleOptions
+    );
+
+    var $selection = selection.render();
+
+    selection.update([
+      {
+        id: 'one',
+        test: 'one'
+      }
+    ]);
+
+    var $clear = $selection.find('.select2-selection__clear');
+
+    assert.equal(
+      $clear.attr('title'),
+      'Remove all items',
+      'The clear icon should have the plural title displayed'
+    );
+    assert.equal(
+      $clear.attr('aria-label'),
+      'Remove all items',
+      'The clear icon should have the plural aria-label displayed'
+    );
+  }
+);
+
+QUnit.test(
+  'clear icon should use the translated removeItem message',
+  function (assert) {
+    var germanOptions = new Options({
+      placeholder: {
+        id: 'placeholder',
+        text: 'This is the placeholder'
+      },
+      allowClear: true,
+      language: 'de'
+    });
+
+    var selection = new AllowClearPlaceholder(
+      $('#qunit-fixture .single-with-placeholder'),
+      germanOptions
+    );
+
+    var $selection = selection.render();
+
+    selection.update([
+      {
+        id: 'one',
+        test: 'one'
+      }
+    ]);
+
+    var $clear = $selection.find('.select2-selection__clear');
+
+    assert.equal(
+      $clear.attr('title'),
+      'Element entfernen',
+      'The clear icon should use the German removeItem title'
+    );
+    assert.equal(
+      $clear.attr('aria-label'),
+      'Element entfernen',
+      'The clear icon should use the German removeItem aria-label'
+    );
+  }
+);
+
+QUnit.test(
+  'clear icon should fall back to English removeItem when missing',
+  function (assert) {
+    var afrikaansOptions = new Options({
+      placeholder: {
+        id: 'placeholder',
+        text: 'This is the placeholder'
+      },
+      allowClear: true,
+      language: 'af'
+    });
+
+    var selection = new AllowClearPlaceholder(
+      $('#qunit-fixture .single-with-placeholder'),
+      afrikaansOptions
+    );
+
+    var $selection = selection.render();
+
+    selection.update([
+      {
+        id: 'one',
+        test: 'one'
+      }
+    ]);
+
+    var $clear = $selection.find('.select2-selection__clear');
+
+    assert.equal(
+      $clear.attr('title'),
+      'Remove item',
+      'The clear icon should fall back to the English removeItem title'
+    );
+    assert.equal(
+      $clear.attr('aria-label'),
+      'Remove item',
+      'The clear icon should fall back to the English removeItem aria-label'
+    );
+  }
+);
 
 QUnit.test('clicking clear will set the placeholder value', function (assert) {
   var $element = $('#qunit-fixture .single-with-placeholder');
