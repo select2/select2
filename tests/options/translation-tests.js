@@ -491,3 +491,35 @@ QUnit.test(
     );
   }
 );
+
+QUnit.test(
+  'Ukrainian inputTooLong uses the number of characters to remove',
+  function (assert) {
+    var uk = require('select2/i18n/uk');
+
+    assert.equal(
+      uk.inputTooLong({ maximum: 5, input: 'abcdef' }),
+      'Будь ласка, видаліть 1 літеру'
+    );
+    assert.equal(
+      uk.inputTooLong({ maximum: 5, input: 'abcdefgh' }),
+      'Будь ласка, видаліть 3 літери'
+    );
+    assert.equal(
+      uk.inputTooLong({ maximum: 5, input: 'abcdefghij' }),
+      'Будь ласка, видаліть 5 літер'
+    );
+    assert.equal(
+      uk.inputTooLong({ maximum: 5, input: 'abcdefghijklmnopq' }),
+      'Будь ласка, видаліть 12 літер'
+    );
+    assert.equal(
+      uk.inputTooLong({ maximum: 5, input: 'abcdefghijklmnopqrstuvwxyz' }),
+      'Будь ласка, видаліть 21 літеру'
+    );
+    assert.equal(
+      uk.inputTooLong({ maximum: 22, input: 'abcdefghijklmnopqrstuvw' }),
+      'Будь ласка, видаліть 1 літеру'
+    );
+  }
+);
