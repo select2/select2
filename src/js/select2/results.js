@@ -278,6 +278,7 @@ define(['jquery', './utils'], function ($, Utils) {
       self.showLoading(params);
 
       self._queryInProgress = true;
+      self._queryTerm = params.term;
     });
 
     container.on('select', function () {
@@ -461,7 +462,9 @@ define(['jquery', './utils'], function ($, Utils) {
         var data = Utils.GetData(this, 'data');
 
         if ($this.hasClass('select2-results__option--selected')) {
-          if (self.options.get('multiple')) {
+          // Typing the name of a selected tag is an attempt to add it again,
+          // so clicking it must not remove it.
+          if (self.options.get('multiple') && !self._isTypedTag(data)) {
             self.trigger('unselect', {
               originalEvent: evt,
               data: data
@@ -501,6 +504,16 @@ define(['jquery', './utils'], function ($, Utils) {
         });
       }
     );
+  };
+
+  Results.prototype._isTypedTag = function (data) {
+    if (!this.options.get('tags')) {
+      return false;
+    }
+
+    var term = (this._queryTerm || '').trim().toUpperCase();
+
+    return term !== '' && (data.text || '').trim().toUpperCase() === term;
   };
 
   Results.prototype.getHighlightedResults = function () {
