@@ -175,22 +175,24 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
   BaseSelection.prototype._attachCloseHandler = function (container) {
     var namespace = Utils.toEventNamespace(container.id);
 
-    $(document.body).on('mousedown.select2.' + namespace, function (e) {
-      var $target = $(e.target);
+    $(document.body).on(
+      'mousedown.select2.' + namespace,
+      this._closeOtherDropdowns
+    );
+  };
 
-      var $select = $target.closest('.select2');
+  BaseSelection.prototype._closeOtherDropdowns = function (evt) {
+    var $select = $(evt.target).closest('.select2');
+    var $all = $('.select2.select2-container--open');
 
-      var $all = $('.select2.select2-container--open');
+    $all.each(function () {
+      if (this == $select[0]) {
+        return;
+      }
 
-      $all.each(function () {
-        if (this == $select[0]) {
-          return;
-        }
+      var $element = Utils.GetData(this, 'element');
 
-        var $element = Utils.GetData(this, 'element');
-
-        $element.select2('close');
-      });
+      $element.select2('close');
     });
   };
 

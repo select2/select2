@@ -43,6 +43,12 @@ define(['jquery', '../keys', '../utils'], function ($, KEYS, Utils) {
 
     evt.stopPropagation();
 
+    // The mousedown won't reach the close handler on the body. Handle it
+    // before clearing removes the button from its Select2 container.
+    if (evt.type === 'mousedown') {
+      this._closeOtherDropdowns(evt);
+    }
+
     var data = Utils.GetData($clear[0], 'data');
 
     var previousVal = this.$element.val();
