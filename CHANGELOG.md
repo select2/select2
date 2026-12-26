@@ -12,6 +12,7 @@
 - Add Tajik translation (`tg`) (#6514)
 - Add Urdu translation (`ur`) (#6539)
 - Fix the character counts in the Macedonian length messages (`mk`)
+- Fix the Ukrainian `inputTooLong` noun form (`uk`)
 
 ### Miscellaneous
 

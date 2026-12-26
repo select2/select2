@@ -23,7 +23,7 @@ define(function () {
         'Будь ласка, видаліть ' +
         overChars +
         ' ' +
-        ending(args.maximum, 'літеру', 'літери', 'літер')
+        ending(overChars, 'літеру', 'літери', 'літер')
       );
     },
     inputTooShort: function (args) {
