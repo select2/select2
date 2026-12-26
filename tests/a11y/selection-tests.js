@@ -189,6 +189,35 @@ QUnit.test('aria-disabled should reflected disabled state', function (assert) {
 
 QUnit.module('Accessibility - Single');
 
+QUnit.test.each(
+  'the dropdown arrow stays triangular in forced colors',
+  ['default', 'classic'],
+  function (assert, theme) {
+    require('jquery.select2');
+
+    var $select = $('#qunit-fixture .single').select2({ theme: theme });
+    var $arrow = $select.next().find('.select2-selection__arrow b');
+
+    function checkArrow(side) {
+      var border = 'border-' + side;
+      var color = $arrow.css(border + '-color');
+
+      assert.ok(parseFloat($arrow.css(border + '-width')) > 0);
+      assert.notStrictEqual(color, $arrow.css('border-left-color'));
+      assert.notStrictEqual(color, $arrow.css('border-right-color'));
+
+      if (window.matchMedia('(forced-colors: active)').matches) {
+        assert.strictEqual(color, $arrow.parent().css('color'));
+      }
+    }
+
+    checkArrow('top');
+    $select.select2('open');
+    checkArrow('bottom');
+    $select.select2('destroy');
+  }
+);
+
 QUnit.test(
   'explicit aria-label takes precedence over the native label',
   function (assert) {

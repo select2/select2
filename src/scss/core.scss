@@ -50,3 +50,14 @@
 
 @include meta.load-css("theme/default/layout");
 @include meta.load-css("theme/classic/layout");
+
+@media (forced-colors: active) {
+  .select2-container.select2-container--default,
+  .select2-container.select2-container--classic {
+    .select2-selection--single .select2-selection__arrow b {
+      // Keep the side borders transparent so the arrow stays triangular.
+      forced-color-adjust: none;
+      border-color: CanvasText transparent;
+    }
+  }
+}
