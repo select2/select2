@@ -15,26 +15,12 @@ var AllowClearPlaceholder = Utils.Decorate(
   AllowClear
 );
 
-var AllowClearMultiplePlaceholder = Utils.Decorate(
-  Utils.Decorate(MultipleSelection, Placeholder),
-  AllowClear
-);
-
 var allowClearOptions = new Options({
   placeholder: {
     id: 'placeholder',
     text: 'This is the placeholder'
   },
   allowClear: true
-});
-
-var allowClearMultipleOptions = new Options({
-  placeholder: {
-    id: 'placeholder',
-    text: 'This is the placeholder'
-  },
-  allowClear: true,
-  multiple: true
 });
 
 QUnit.test('clear is not displayed for single placeholder', function (assert) {
@@ -120,125 +106,64 @@ QUnit.test('clear icon should have title displayed', function (assert) {
   assert.equal(
     $clear.attr('title'),
     'Remove item',
-    'The clear icon should have the singular title displayed'
+    'The clear icon should have title displayed'
   );
-  assert.equal(
-    $clear.attr('aria-label'),
-    'Remove item',
-    'The clear icon should have the singular aria-label displayed'
-  );
+  assert.equal($clear.attr('aria-label'), 'Remove item');
 });
 
 QUnit.test(
-  'clear icon should have the plural label for multiple selects',
+  'clear icon label follows the selection mode and the language',
   function (assert) {
-    var selection = new AllowClearMultiplePlaceholder(
-      $('#qunit-fixture .multiple'),
-      allowClearMultipleOptions
+    var AllowClearMultiple = Utils.Decorate(
+      Utils.Decorate(MultipleSelection, Placeholder),
+      AllowClear
     );
 
-    var $selection = selection.render();
-
-    selection.update([
-      {
-        id: 'one',
-        test: 'one'
-      }
-    ]);
-
-    var $clear = $selection.find('.select2-selection__clear');
-
-    assert.equal(
-      $clear.attr('title'),
-      'Remove all items',
-      'The clear icon should have the plural title displayed'
-    );
-    assert.equal(
-      $clear.attr('aria-label'),
-      'Remove all items',
-      'The clear icon should have the plural aria-label displayed'
-    );
-  }
-);
-
-QUnit.test(
-  'clear icon should use the translated removeItem message',
-  function (assert) {
-    var germanOptions = new Options({
-      placeholder: {
-        id: 'placeholder',
-        text: 'This is the placeholder'
+    var german = {
+      removeAllItems: function () {
+        return 'Entferne alle Elemente';
       },
-      allowClear: true,
-      language: 'de'
-    });
-
-    var selection = new AllowClearPlaceholder(
-      $('#qunit-fixture .single-with-placeholder'),
-      germanOptions
-    );
-
-    var $selection = selection.render();
-
-    selection.update([
-      {
-        id: 'one',
-        test: 'one'
+      removeItem: function () {
+        return 'Element entfernen';
       }
-    ]);
-
-    var $clear = $selection.find('.select2-selection__clear');
-
-    assert.equal(
-      $clear.attr('title'),
-      'Element entfernen',
-      'The clear icon should use the German removeItem title'
-    );
-    assert.equal(
-      $clear.attr('aria-label'),
-      'Element entfernen',
-      'The clear icon should use the German removeItem aria-label'
-    );
-  }
-);
-
-QUnit.test(
-  'clear icon should fall back to English removeItem when missing',
-  function (assert) {
-    var afrikaansOptions = new Options({
-      placeholder: {
-        id: 'placeholder',
-        text: 'This is the placeholder'
-      },
-      allowClear: true,
-      language: 'af'
-    });
-
-    var selection = new AllowClearPlaceholder(
-      $('#qunit-fixture .single-with-placeholder'),
-      afrikaansOptions
-    );
-
-    var $selection = selection.render();
-
-    selection.update([
-      {
-        id: 'one',
-        test: 'one'
+    };
+    var afrikaans = {
+      removeAllItems: function () {
+        return 'Verwyder alle items';
       }
-    ]);
+    };
 
-    var $clear = $selection.find('.select2-selection__clear');
+    function clearLabel(Selection, multiple, language) {
+      var selection = new Selection(
+        $('#qunit-fixture .single-with-placeholder'),
+        new Options({
+          placeholder: '',
+          allowClear: true,
+          multiple: multiple,
+          language: language
+        })
+      );
+      var $selection = selection.render();
+
+      selection.update([{ id: 'one', text: 'one' }]);
+
+      return $selection.find('.select2-selection__clear').attr('aria-label');
+    }
 
     assert.equal(
-      $clear.attr('title'),
-      'Remove item',
-      'The clear icon should fall back to the English removeItem title'
+      clearLabel(AllowClearPlaceholder, false, german),
+      'Element entfernen',
+      'A single select should use removeItem'
     );
     assert.equal(
-      $clear.attr('aria-label'),
-      'Remove item',
-      'The clear icon should fall back to the English removeItem aria-label'
+      clearLabel(AllowClearPlaceholder, false, [afrikaans, german]),
+      'Verwyder alle items',
+      'A language without removeItem should keep its own removeAllItems'
+    );
+    assert.equal(
+      clearLabel(AllowClearMultiple, true, german),
+      'Entferne alle Elemente',
+      'A multiple select should use removeAllItems'
     );
   }
 );

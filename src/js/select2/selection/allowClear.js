@@ -107,10 +107,12 @@ define(['jquery', '../keys', '../utils'], function ($, KEYS, Utils) {
       selectionId = rendered.getAttribute('id');
     }
 
-    var multiple = this.options.get('multiple');
-    var removeLabel = this.options
-      .get('translations')
-      .get(multiple ? 'removeAllItems' : 'removeItem');
+    var translations = this.options.get('translations');
+    var removeLabel = translations.clearItem;
+
+    if (this.options.get('multiple')) {
+      removeLabel = translations.get('removeAllItems');
+    }
 
     var $remove = $(
       '<button type="button" class="select2-selection__clear" tabindex="-1">' +

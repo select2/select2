@@ -12,7 +12,14 @@ define(['require'], function (require) {
   };
 
   Translation.prototype.extend = function (translation) {
-    this.dict = Object.assign({}, translation.all(), this.dict);
+    var messages = Object.assign({}, translation.all());
+
+    // Label for clearing a single selection. A language without `removeItem`
+    // uses its own `removeAllItems` before another language is tried.
+    this.clearItem =
+      this.clearItem || messages.removeItem || messages.removeAllItems;
+
+    this.dict = Object.assign(messages, this.dict);
   };
 
   // Static functions
