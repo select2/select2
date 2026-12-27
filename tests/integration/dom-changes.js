@@ -280,3 +280,38 @@ QUnit.test(
     }, 0);
   }
 );
+
+QUnit.test(
+  'hiding a select inside a scroller does not expand its ancestors',
+  function (assert) {
+    var $ = require('jquery');
+    var Select2 = require('select2/core');
+    var $outer = $(
+      '<div style="position: relative; overflow: auto; width: 200px; height: 100px">' +
+        '<div style="overflow: auto; width: 160px; height: 80px">' +
+        '<div style="padding: 300px 0 0 400px">' +
+        '<select style="width: 100px"><option>One</option></select>' +
+        '</div></div></div>'
+    ).appendTo('#qunit-fixture');
+    var $select = $outer.find('select');
+    var height = $outer[0].scrollHeight;
+    var width = $outer[0].scrollWidth;
+    var select = new Select2($select);
+
+    assert.equal($outer[0].scrollHeight, height, 'No extra vertical space');
+    assert.equal($outer[0].scrollWidth, width, 'No extra horizontal space');
+
+    $outer.css('transform', 'translateZ(0)');
+    assert.equal($outer[0].scrollHeight, height, 'Transformed parent height');
+    assert.equal($outer[0].scrollWidth, width, 'Transformed parent width');
+
+    $select[0].focus();
+    assert.strictEqual(
+      document.activeElement,
+      $outer.find('.select2-selection')[0],
+      'The original select can still forward focus'
+    );
+
+    select.destroy();
+  }
+);
