@@ -107,15 +107,20 @@ define(['jquery', '../keys', '../utils'], function ($, KEYS, Utils) {
       selectionId = rendered.getAttribute('id');
     }
 
-    var removeAll = this.options.get('translations').get('removeAllItems');
+    var translations = this.options.get('translations');
+    var removeLabel = translations.clearItem;
+
+    if (this.options.get('multiple')) {
+      removeLabel = translations.get('removeAllItems');
+    }
 
     var $remove = $(
       '<button type="button" class="select2-selection__clear" tabindex="-1">' +
         '<span aria-hidden="true">&times;</span>' +
         '</button>'
     );
-    $remove[0].setAttribute('title', removeAll());
-    $remove[0].setAttribute('aria-label', removeAll());
+    $remove[0].setAttribute('title', removeLabel());
+    $remove[0].setAttribute('aria-label', removeLabel());
     $remove[0].setAttribute('aria-describedby', selectionId);
     Utils.StoreData($remove[0], 'data', data);
 

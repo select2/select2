@@ -4,6 +4,7 @@
 
 ### New features / improvements
 
+- Label the clear button of a single select with `removeItem` instead of `removeAllItems` in languages which have it (#5616)
 - Label single-select comboboxes from the field's `<label>` element instead of referencing their own rendered value as the accessible name (#6510)
 - Label multiple-select comboboxes from the field's `<label>` element when no explicit `aria-label` / `aria-labelledby` is set, to aid screen readers (#6510)
 

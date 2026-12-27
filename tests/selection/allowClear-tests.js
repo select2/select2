@@ -101,12 +101,72 @@ QUnit.test('clear icon should have title displayed', function (assert) {
     }
   ]);
 
+  var $clear = $selection.find('.select2-selection__clear');
+
   assert.equal(
-    $selection.find('.select2-selection__clear').attr('title'),
-    'Remove all items',
+    $clear.attr('title'),
+    'Remove item',
     'The clear icon should have title displayed'
   );
+  assert.equal($clear.attr('aria-label'), 'Remove item');
 });
+
+QUnit.test(
+  'clear icon label follows the selection mode and the language',
+  function (assert) {
+    var AllowClearMultiple = Utils.Decorate(
+      Utils.Decorate(MultipleSelection, Placeholder),
+      AllowClear
+    );
+
+    var german = {
+      removeAllItems: function () {
+        return 'Entferne alle Elemente';
+      },
+      removeItem: function () {
+        return 'Element entfernen';
+      }
+    };
+    var afrikaans = {
+      removeAllItems: function () {
+        return 'Verwyder alle items';
+      }
+    };
+
+    function clearLabel(Selection, multiple, language) {
+      var selection = new Selection(
+        $('#qunit-fixture .single-with-placeholder'),
+        new Options({
+          placeholder: '',
+          allowClear: true,
+          multiple: multiple,
+          language: language
+        })
+      );
+      var $selection = selection.render();
+
+      selection.update([{ id: 'one', text: 'one' }]);
+
+      return $selection.find('.select2-selection__clear').attr('aria-label');
+    }
+
+    assert.equal(
+      clearLabel(AllowClearPlaceholder, false, german),
+      'Element entfernen',
+      'A single select should use removeItem'
+    );
+    assert.equal(
+      clearLabel(AllowClearPlaceholder, false, [afrikaans, german]),
+      'Verwyder alle items',
+      'A language without removeItem should keep its own removeAllItems'
+    );
+    assert.equal(
+      clearLabel(AllowClearMultiple, true, german),
+      'Entferne alle Elemente',
+      'A multiple select should use removeAllItems'
+    );
+  }
+);
 
 QUnit.test('clicking clear will set the placeholder value', function (assert) {
   var $element = $('#qunit-fixture .single-with-placeholder');
