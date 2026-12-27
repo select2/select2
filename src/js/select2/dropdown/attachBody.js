@@ -1,4 +1,20 @@
 define(['jquery', '../utils'], function ($, Utils) {
+  function getZoom(element) {
+    var zoom = element.currentCSSZoom;
+    if (zoom != null) {
+      return zoom;
+    }
+
+    // Without currentCSSZoom, each computed zoom only covers one element.
+    zoom = 1;
+    while (element) {
+      zoom *= parseFloat(window.getComputedStyle(element).zoom) || 1;
+      element = element.parentElement;
+    }
+
+    return zoom;
+  }
+
   function AttachBody(decorated, $element, options) {
     this.$dropdownParent = $(options.get('dropdownParent') || document.body);
 
@@ -163,33 +179,21 @@ define(['jquery', '../utils'], function ($, Utils) {
 
     var newDirection = null;
 
+    // jQuery offsets include CSS zoom, but outer dimensions do not.
     var offset = this.$container.offset();
-
-    offset.bottom = offset.top + this.$container.outerHeight(false);
-
-    var container = {
-      height: this.$container.outerHeight(false)
-    };
-
-    container.top = offset.top;
-    container.bottom = offset.top + container.height;
-
-    var dropdown = {
-      height: this.$dropdown.outerHeight(false)
-    };
+    var containerZoom = getZoom(this.$container[0]);
+    var dropdownZoom = getZoom(this.$dropdownContainer[0]);
+    var bottom =
+      offset.top + this.$container.outerHeight(false) * containerZoom;
+    var dropdownHeight = this.$dropdown.outerHeight(false) * dropdownZoom;
 
     var viewport = {
       top: $window.scrollTop(),
       bottom: $window.scrollTop() + $window.height()
     };
 
-    var enoughRoomAbove = viewport.top < offset.top - dropdown.height;
-    var enoughRoomBelow = viewport.bottom > offset.bottom + dropdown.height;
-
-    var css = {
-      left: offset.left,
-      top: container.bottom
-    };
+    var enoughRoomAbove = viewport.top < offset.top - dropdownHeight;
+    var enoughRoomBelow = viewport.bottom > bottom + dropdownHeight;
 
     // Determine what the parent element is to use for calculating the offset
     var $offsetParent = this.$dropdownParent;
@@ -212,9 +216,6 @@ define(['jquery', '../utils'], function ($, Utils) {
       parentOffset = $offsetParent.offset();
     }
 
-    css.top -= parentOffset.top;
-    css.left -= parentOffset.left;
-
     if (!isCurrentlyAbove && !isCurrentlyBelow) {
       newDirection = 'below';
     }
@@ -225,11 +226,12 @@ define(['jquery', '../utils'], function ($, Utils) {
       newDirection = 'below';
     }
 
+    var top = bottom;
     if (
       newDirection == 'above' ||
       (isCurrentlyAbove && newDirection !== 'below')
     ) {
-      css.top = container.top - parentOffset.top - dropdown.height;
+      top = offset.top - dropdownHeight;
     }
 
     if (newDirection != null) {
@@ -242,12 +244,18 @@ define(['jquery', '../utils'], function ($, Utils) {
       this.$container[0].classList.add('select2-container--' + newDirection);
     }
 
-    this.$dropdownContainer.css(css);
+    // Convert the document offsets to the dropdown's local CSS pixels.
+    this.$dropdownContainer.css({
+      left: (offset.left - parentOffset.left) / dropdownZoom,
+      top: (top - parentOffset.top) / dropdownZoom
+    });
   };
 
   AttachBody.prototype._resizeDropdown = function () {
+    var scale =
+      getZoom(this.$container[0]) / getZoom(this.$dropdownContainer[0]);
     var css = {
-      width: this.$container.outerWidth(false) + 'px'
+      width: this.$container.outerWidth(false) * scale + 'px'
     };
 
     if (this.options.get('dropdownAutoWidth')) {

@@ -222,3 +222,31 @@ QUnit.test(
     }
   }
 );
+
+QUnit.module('Dropdown positioning');
+
+QUnit.test(
+  'dropdown stays aligned across different CSS zoom levels',
+  function (assert) {
+    var $ = require('jquery');
+    require('jquery.select2');
+
+    var $parent = $(
+      '<div style="position: relative; zoom: 0.8; padding: 40px">'
+    ).appendTo('#qunit-fixture');
+    var $field = $('<div style="zoom: 1.5">').appendTo($parent);
+    var $select = $('<select><option>One</option></select>').appendTo($field);
+
+    $select.select2({ dropdownParent: $parent, width: '200px' });
+    $select.select2('open');
+
+    var selection = $select.next()[0].getBoundingClientRect();
+    var dropdown = $parent.find('.select2-dropdown')[0].getBoundingClientRect();
+
+    assert.ok(Math.abs(dropdown.left - selection.left) < 1, 'Left edges align');
+    assert.ok(Math.abs(dropdown.top - selection.bottom) < 1, 'No vertical gap');
+    assert.ok(Math.abs(dropdown.width - selection.width) < 1, 'Widths match');
+
+    $select.select2('destroy');
+  }
+);
