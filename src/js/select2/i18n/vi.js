@@ -1,6 +1,9 @@
 define(function () {
   // Vietnamese
   return {
+    errorLoading: function () {
+      return 'Không thể tải kết quả.';
+    },
     inputTooLong: function (args) {
       var overChars = args.input.length - args.maximum;
 
@@ -32,6 +35,12 @@ define(function () {
     },
     removeAllItems: function () {
       return 'Xóa tất cả các mục';
+    },
+    removeItem: function () {
+      return 'Xóa mục';
+    },
+    search: function () {
+      return 'Tìm kiếm';
     }
   };
 });
