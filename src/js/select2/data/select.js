@@ -113,9 +113,43 @@ define(['./base', '../utils', 'jquery'], function (BaseAdapter, Utils, $) {
     container.on('unselect', function (params) {
       self.unselect(params.data);
     });
+
+    if (this.current !== SelectAdapter.prototype.current) {
+      return;
+    }
+
+    var selection = [];
+
+    container.on('selection:update', function (params) {
+      selection = params.data;
+    });
+
+    // History navigation can restore options after load without firing change.
+    this._syncOnPageShow = function () {
+      var selected = self.$element[0].querySelectorAll(':checked');
+
+      // Distinct options can have the same value.
+      if (selected.length === selection.length &&
+          selection.every(function (item, index) {
+            return item.element === selected[index];
+          })) {
+        return;
+      }
+
+      self.current(function (data) {
+        container.trigger('selection:update', {data: data});
+      });
+    };
+
+    $(window).on('pageshow.select2', this._syncOnPageShow);
   };
 
   SelectAdapter.prototype.destroy = function () {
+    if (this._syncOnPageShow) {
+      $(window).off('pageshow.select2', this._syncOnPageShow);
+      this._syncOnPageShow = null;
+    }
+
     // Remove anything added to child elements
     this.$element.find('*').each(function () {
       // Remove any custom data set by Select2
