@@ -129,15 +129,17 @@ define(['./base', '../utils', 'jquery'], function (BaseAdapter, Utils, $) {
       var selected = self.$element[0].querySelectorAll(':checked');
 
       // Distinct options can have the same value.
-      if (selected.length === selection.length &&
-          selection.every(function (item, index) {
-            return item.element === selected[index];
-          })) {
+      if (
+        selected.length === selection.length &&
+        selection.every(function (item, index) {
+          return item.element === selected[index];
+        })
+      ) {
         return;
       }
 
       self.current(function (data) {
-        container.trigger('selection:update', {data: data});
+        container.trigger('selection:update', { data: data });
       });
     };
 
