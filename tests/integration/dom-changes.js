@@ -39,8 +39,9 @@ QUnit.test('pageshow restores multiple choices', function (assert) {
       '<option>Two</option></select>'
   ).appendTo('#qunit-fixture');
   var select = new Select2($select);
-  var $other = $('<select><option>Test</option></select>')
-    .appendTo('#qunit-fixture');
+  var $other = $('<select><option>Test</option></select>').appendTo(
+    '#qunit-fixture'
+  );
   var other = new Select2($other);
 
   other.on('selection:update', function () {
@@ -67,7 +68,7 @@ QUnit.test('pageshow respects a custom current method', function (assert) {
   var Utils = require('select2/utils');
   var calls = 0;
 
-  function CustomAdapter () {
+  function CustomAdapter() {
     CustomAdapter.__super__.constructor.apply(this, arguments);
   }
 
@@ -77,9 +78,10 @@ QUnit.test('pageshow respects a custom current method', function (assert) {
     callback([]);
   };
 
-  var $select = $('<select><option>One</option></select>')
-    .appendTo('#qunit-fixture');
-  var select = new Select2($select, {dataAdapter: CustomAdapter});
+  var $select = $('<select><option>One</option></select>').appendTo(
+    '#qunit-fixture'
+  );
+  var select = new Select2($select, { dataAdapter: CustomAdapter });
 
   $(window).trigger('pageshow');
   assert.equal(calls, 1, 'Only read the selection during initialization');
