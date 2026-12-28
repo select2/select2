@@ -1,6 +1,93 @@
 /*jshint browser: true */
 QUnit.module('DOM integration');
 
+QUnit.test('pageshow reflects a silently restored option', function (assert) {
+  var $ = require('jquery');
+  var Select2 = require('select2/core');
+  var $select = $(
+    '<select><option value="1">One</option>' +
+      '<option value="1">Another</option></select>'
+  ).appendTo('#qunit-fixture');
+  var select = new Select2($select);
+  var updates = 0;
+
+  select.on('selection:update', function () {
+    updates++;
+  });
+  $select.on('input change', function () {
+    assert.ok(false, 'Restoring the display must not change the form');
+  });
+
+  $(window).trigger('pageshow');
+  assert.equal(updates, 0, 'An unchanged selection was not rendered again');
+
+  // History navigation can restore a different option without firing change.
+  $select[0].selectedIndex = 1;
+  $(window).trigger('pageshow');
+  $(window).trigger('pageshow');
+
+  assert.equal(select.$selection.text(), 'Another');
+  assert.equal(updates, 1, 'Rendered once even with identical option values');
+  select.destroy();
+});
+
+QUnit.test('pageshow restores multiple choices', function (assert) {
+  var $ = require('jquery');
+  var Select2 = require('select2/core');
+  var $select = $(
+    '<select multiple><option selected>One</option>' +
+      '<option>Two</option></select>'
+  ).appendTo('#qunit-fixture');
+  var select = new Select2($select);
+  var $other = $('<select><option>Test</option></select>').appendTo(
+    '#qunit-fixture'
+  );
+  var other = new Select2($other);
+
+  other.on('selection:update', function () {
+    assert.ok(false, 'A destroyed instance must not be updated');
+  });
+  other.destroy();
+  $other[0].selectedIndex = -1;
+  $select[0].options[1].selected = true;
+  $(window).trigger('pageshow');
+
+  var choices = '.select2-selection__choice__display';
+  assert.equal(select.$selection.find(choices).text(), 'OneTwo');
+
+  $select[0].selectedIndex = -1;
+  $(window).trigger('pageshow');
+  assert.equal(select.$selection.find(choices).length, 0);
+  select.destroy();
+});
+
+QUnit.test('pageshow respects a custom current method', function (assert) {
+  var $ = require('jquery');
+  var Select2 = require('select2/core');
+  var SelectAdapter = require('select2/data/select');
+  var Utils = require('select2/utils');
+  var calls = 0;
+
+  function CustomAdapter() {
+    CustomAdapter.__super__.constructor.apply(this, arguments);
+  }
+
+  Utils.Extend(CustomAdapter, SelectAdapter);
+  CustomAdapter.prototype.current = function (callback) {
+    calls++;
+    callback([]);
+  };
+
+  var $select = $('<select><option>One</option></select>').appendTo(
+    '#qunit-fixture'
+  );
+  var select = new Select2($select, { dataAdapter: CustomAdapter });
+
+  $(window).trigger('pageshow');
+  assert.equal(calls, 1, 'Only read the selection during initialization');
+  select.destroy();
+});
+
 QUnit.test('adding a new unselected option changes nothing', function (assert) {
   // Any browsers which support mutation observers will not trigger the event
   var expected = 4;
