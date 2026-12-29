@@ -50,6 +50,12 @@ define(function () {
     },
     removeAllItems: function () {
       return 'Treu tots els elements';
+    },
+    removeItem: function () {
+      return 'Treu l’element';
+    },
+    search: function () {
+      return 'Cercar';
     }
   };
 });
