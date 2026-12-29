@@ -383,6 +383,36 @@ define(['jquery'], function ($) {
     Utils.__cache[id][name] = value;
   };
 
+  // Parses a raw `data-*` attribute value the same way jQuery's `.data()` did
+  // in Select2 4.0.x, so that `data-allow-clear="false"` is the boolean `false`
+  // and not the truthy string `"false"`.
+  // Mirrors jQuery's `getData` helper: https://api.jquery.com/data/#data-html5
+  Utils.__parseDataAttribute = function (value) {
+    if (typeof value !== 'string') {
+      return value;
+    }
+
+    if (value === 'true') {
+      return true;
+    }
+
+    if (value === 'false') {
+      return false;
+    }
+
+    if (value === 'null') {
+      return null;
+    }
+
+    // Only convert to a number when doing so doesn't change the string, so
+    // that values such as "100px" stay strings.
+    if (value === String(Number(value))) {
+      return Number(value);
+    }
+
+    return value;
+  };
+
   Utils.GetData = function (element, name) {
     // Retrieves a value from the cache by its key (name)
     // name is optional. If no name specified, return
@@ -399,9 +429,11 @@ define(['jquery'], function ($) {
         if (Utils.__cache[id][name] != null) {
           return Utils.__cache[id][name];
         }
-        return element.dataset[datasetKey]; // Fallback to HTML5 data attribs.
+        // Fallback to HTML5 data attribs.
+        return Utils.__parseDataAttribute(element.dataset[datasetKey]);
       }
-      return element.dataset[datasetKey]; // Fallback to HTML5 data attribs.
+      // Fallback to HTML5 data attribs.
+      return Utils.__parseDataAttribute(element.dataset[datasetKey]);
     } else {
       return Utils.__cache[id];
     }
