@@ -228,9 +228,16 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
   };
 
   Search.prototype.searchRemoveChoice = function (decorated, item) {
-    this.trigger('unselect', {
+    var unselectData = {
       data: item
-    });
+    };
+
+    this.trigger('unselect', unselectData);
+
+    // If the event was prevented, the choice is kept, so don't search for it
+    if (unselectData.prevented) {
+      return;
+    }
 
     this.$search.val(item.text);
     this.handleSearch();

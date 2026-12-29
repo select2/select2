@@ -90,6 +90,35 @@ QUnit.test('backspace will set the search text', function (assert) {
   assert.equal($search.val(), 'One', 'The search text was set');
 });
 
+QUnit.test(
+  'backspace does not set the search text when unselecting is prevented',
+  function (assert) {
+    var KEYS = require('select2/keys');
+    var Select2 = require('select2/core');
+
+    var $element = $('<select multiple><option selected>One</option></select>');
+    $('#qunit-fixture').append($element);
+
+    var select = new Select2($element, {});
+    var $search = select.$container.find('textarea');
+
+    $element.on('select2:unselecting', function (evt) {
+      evt.preventDefault();
+    });
+
+    // Trigger the backspace on the search
+    var backspace = $.Event('keydown', {
+      which: KEYS.BACKSPACE
+    });
+    $search.trigger(backspace);
+
+    assert.deepEqual($element.val(), ['One'], 'The choice was kept');
+    assert.equal($search.val(), '', 'The search text was not set');
+
+    select.destroy();
+  }
+);
+
 QUnit.test('updating selection does not shift the focus', function (assert) {
   // Check for IE 8, which triggers a false negative during testing
   if (window.attachEvent && !window.addEventListener) {
