@@ -62,6 +62,6 @@
     "grunt-contrib-uglify": "^5.2.2",
     "grunt-sass": "^4.1.0",
     "jquery-mousewheel": "~3.2.2",
-    "sass": "^1.100.0"
+    "sass": "^2.3.0"
   }
 }
