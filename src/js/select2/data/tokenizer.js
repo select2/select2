@@ -31,8 +31,11 @@ define(['jquery', '../utils'], function ($, Utils) {
         return $(this).val() === item.id;
       });
 
-      // If an existing option wasn't found for it, create the option
       if (!$existingOptions.length) {
+        if (!self.options.get('tags')) {
+          return false;
+        }
+
         var $option = self.option(item);
         $option[0].setAttribute('data-select2-tag', true);
 
@@ -97,12 +100,11 @@ define(['jquery', '../utils'], function ($, Utils) {
 
       var data = createTag(partParams);
 
-      if (data == null) {
+      // Keep unrecognized input in the search, including the separator.
+      if (data == null || callback(data) === false) {
         i++;
         continue;
       }
-
-      callback(data);
 
       // Reset the term to not include the tokenized portion
       term = term.substr(i + 1) || '';

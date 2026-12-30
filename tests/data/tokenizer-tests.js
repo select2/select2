@@ -229,3 +229,33 @@ QUnit.test('works with multiple tokens given', function (assert) {
     'The two new tags should have been created'
   );
 });
+
+QUnit.test(
+  'unknown tokens stay in the search when tags are off',
+  function (assert) {
+    var $ = require('jquery');
+    var Options = require('select2/options');
+    var $select = $('#qunit-fixture .multiple');
+    var options = new Options({ tokenSeparators: [','] }, $select);
+    var DataAdapter = options.get('dataAdapter');
+    var data = new DataAdapter($select, options);
+    var container = new MockContainer();
+    var $search = $('<input>').val('One,Unknown,Two');
+    var selected = [];
+
+    container.dropdown = {};
+    container.selection = { $search: $search };
+    data.bind(container, $('<div></div>'));
+    data.on('select', function (params) {
+      selected.push(params.data.id);
+    });
+
+    var params = { term: $search.val() };
+    data.query(params, function () {});
+
+    assert.deepEqual(selected, ['One'], 'Only the valid prefix was selected');
+    assert.equal($select.find('option').length, 2, 'No tag was added');
+    assert.equal($search.val(), 'Unknown,Two', 'The text is still editable');
+    assert.equal(params.term, 'Unknown,Two', 'The remaining text is queried');
+  }
+);
