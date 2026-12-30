@@ -21,6 +21,11 @@ define(['jquery', '../utils', '../keys'], function ($, Utils, KEYS) {
     this.$search[0].autocomplete = this.options.get('autocomplete');
     this.$search[0].setAttribute('aria-label', searchLabel());
 
+    var inputMode = this.$element[0].getAttribute('inputmode');
+    if (inputMode != null) {
+      this.$search[0].setAttribute('inputmode', inputMode);
+    }
+
     var $rendered = decorated.call(this);
 
     this._transferTabIndex();

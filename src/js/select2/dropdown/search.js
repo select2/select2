@@ -19,6 +19,11 @@ define(['jquery'], function ($) {
     this.$search[0].autocomplete = this.options.get('autocomplete');
     this.$search[0].setAttribute('aria-label', searchLabel());
 
+    var inputMode = this.$element[0].getAttribute('inputmode');
+    if (inputMode != null) {
+      this.$search[0].setAttribute('inputmode', inputMode);
+    }
+
     $rendered.prepend($search);
 
     return $rendered;
