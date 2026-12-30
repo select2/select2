@@ -372,11 +372,16 @@ define(['jquery', './options', './utils', './keys'], function (
       for (var n = 0; n < mutations.addedNodes.length; n++) {
         var node = mutations.addedNodes[n];
 
-        if (node.selected) {
+        if (
+          node.selected ||
+          (node.nodeName === 'OPTGROUP' && node.querySelector(':checked'))
+        ) {
           return true;
         }
       }
-    } else if (mutations.removedNodes && mutations.removedNodes.length > 0) {
+    }
+
+    if (mutations.removedNodes && mutations.removedNodes.length > 0) {
       return true;
     } else if (Array.isArray(mutations)) {
       return mutations.some(function (mutation) {
