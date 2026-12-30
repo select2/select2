@@ -280,3 +280,57 @@ QUnit.test(
     }, 0);
   }
 );
+
+QUnit.test(
+  'replacing the options through innerHTML updates a multiple select',
+  function (assert) {
+    var asyncDone = assert.async();
+
+    var $ = require('jquery');
+    var Select2 = require('select2/core');
+
+    var $select = $(
+      '<select multiple="multiple"><option selected>One</option></select>'
+    );
+
+    $('#qunit-fixture').append($select);
+
+    var select = new Select2($select);
+
+    $select[0].innerHTML = '<option>Two</option>';
+
+    setTimeout(function () {
+      assert.equal(
+        select.$selection.find('.select2-selection__choice').length,
+        0
+      );
+      asyncDone();
+    }, 0);
+  }
+);
+
+QUnit.test(
+  'adding an optgroup with a selected option updates the selection',
+  function (assert) {
+    var asyncDone = assert.async();
+
+    var $ = require('jquery');
+    var Select2 = require('select2/core');
+
+    var $select = $('<select></select>');
+
+    $('#qunit-fixture').append($select);
+
+    var select = new Select2($select);
+
+    $select.append('<optgroup label="Group"><option>One</option></optgroup>');
+
+    setTimeout(function () {
+      assert.equal(
+        select.$selection.find('.select2-selection__rendered').text(),
+        'One'
+      );
+      asyncDone();
+    }, 0);
+  }
+);
