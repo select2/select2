@@ -222,3 +222,38 @@ QUnit.test(
     }
   }
 );
+
+QUnit.module('select2 search field inputmode');
+
+QUnit.test('search fields inherit the select inputmode', function (assert) {
+  var $ = require('jquery');
+  require('jquery.select2');
+  var $fixture = $('#qunit-fixture');
+
+  function checkInputMode(multiple, inputMode) {
+    var $select = $('<select><option>One</option></select>')
+      .prop('multiple', multiple)
+      .appendTo($fixture);
+
+    if (inputMode != null) {
+      $select.attr('inputmode', inputMode);
+    }
+
+    $select.select2({ dropdownParent: $fixture });
+    $select.select2('open');
+
+    var $search = $fixture.find('.select2-search__field');
+    assert.strictEqual(
+      $search[0].getAttribute('inputmode'),
+      inputMode,
+      multiple ? 'Inline search inputmode' : 'Dropdown search inputmode'
+    );
+
+    $select.select2('destroy');
+  }
+
+  checkInputMode(false, 'none');
+  checkInputMode(true, 'numeric');
+  checkInputMode(false, null);
+  checkInputMode(true, null);
+});
