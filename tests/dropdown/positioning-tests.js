@@ -192,6 +192,61 @@ QUnit.test(
 );
 
 QUnit.test(
+  'dropdown is positioned inside the border of the dropdown parent',
+  function (assert) {
+    var $ = require('jquery');
+    var $select = $('<select></select>');
+    var $parent = $('<div></div>');
+    $parent.css({
+      position: 'absolute',
+      top: '10px',
+      left: '5px',
+      borderStyle: 'solid',
+      borderWidth: '20px 0 0 12px'
+    });
+
+    var $container = $('<span>test</span>');
+    var container = new MockContainer();
+
+    $parent.appendTo($('#qunit-fixture'));
+    $container.appendTo($parent);
+
+    var Utils = require('select2/utils');
+    var Options = require('select2/options');
+
+    var Dropdown = require('select2/dropdown');
+    var AttachBody = require('select2/dropdown/attachBody');
+
+    var DropdownAdapter = Utils.Decorate(Dropdown, AttachBody);
+
+    var dropdown = new DropdownAdapter(
+      $select,
+      new Options({
+        dropdownParent: $parent
+      })
+    );
+
+    var $dropdown = dropdown.render();
+
+    dropdown.bind(container, $container);
+    dropdown.position($dropdown, $container);
+    dropdown._showDropdown();
+
+    assert.equal(
+      $dropdown.css('top').replace(/\D+/, ''),
+      $container.outerHeight(),
+      'The top border should not push the dropdown down'
+    );
+
+    assert.equal(
+      $dropdown.css('left'),
+      '0px',
+      'The left border should not push the dropdown to the right'
+    );
+  }
+);
+
+QUnit.test(
   'dropdown is positioned even when not in document',
   function (assert) {
     var $ = require('jquery');

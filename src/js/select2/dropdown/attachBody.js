@@ -210,6 +210,12 @@ define(['jquery', '../utils'], function ($, Utils) {
       $offsetParent[0].isConnected
     ) {
       parentOffset = $offsetParent.offset();
+
+      // Absolute offsets start inside the border of a positioned parent
+      if ($offsetParent.css('position') !== 'static') {
+        parentOffset.top += $offsetParent[0].clientTop;
+        parentOffset.left += $offsetParent[0].clientLeft;
+      }
     }
 
     css.top -= parentOffset.top;
