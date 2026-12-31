@@ -41,6 +41,19 @@ QUnit.test(':all: can be used with other classes', function (assert) {
   assert.ok(!$dropdown.hasClass(':all:'));
 });
 
+QUnit.test(':all: works when the select has no class', function (assert) {
+  var $element = $('<select></select>');
+  var options = new Options({
+    dropdownCssClass: ':all: other'
+  });
+
+  var select = new DropdownCSS($element, options);
+  var $dropdown = select.render();
+
+  assert.ok($dropdown.hasClass('select2-dropdown'));
+  assert.ok($dropdown.hasClass('other'));
+});
+
 QUnit.test('classes can be passed in as a string', function (assert) {
   var $element = $('<select class="test copy works"></select>');
   var options = new Options({

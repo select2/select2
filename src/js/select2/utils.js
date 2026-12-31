@@ -427,7 +427,7 @@ define(['jquery'], function ($) {
       return clazz.indexOf('select2-') === 0;
     });
 
-    var sourceClasses = src.getAttribute('class').trim().split(/\s+/);
+    var sourceClasses = src.className.trim().split(/\s+/);
 
     sourceClasses = sourceClasses.filter(function (clazz) {
       // Only copy non-Select2 classes
