@@ -370,6 +370,64 @@ QUnit.test('the matcher ignores case', function (assert) {
   );
 });
 
+QUnit.test('the matcher ignores diacritics', function (assert) {
+  // The term and the text, which find each other
+  var pairs = [
+    ['cafe', 'caf\u00E9'],
+    ['\u0435\u043B\u043A\u0430', '\u0451\u043B\u043A\u0430'],
+    // Arabic hamza and madda, as one character or two
+    ['\u0627\u062D\u0645\u062F', '\u0623\u062D\u0645\u062F'],
+    [
+      '\u0627\u062D\u0645\u062F',
+      '\u0627\u0654\u062D\u0645\u062F'
+    ],
+    [
+      '\u0627\u0633\u0644\u0627\u0645',
+      '\u0625\u0633\u0644\u0627\u0645'
+    ],
+    ['\u0627\u0645\u0627\u0644', '\u0622\u0645\u0627\u0644'],
+    // Arabic and Hebrew vowel marks
+    [
+      '\u0645\u062D\u0645\u062F',
+      '\u0645\u064F\u062D\u064E\u0645\u0651\u064E\u062F'
+    ],
+    [
+      '\u05E9\u05DC\u05D5\u05DD',
+      '\u05E9\u05B8\u05C1\u05DC\u05D5\u05B9\u05DD'
+    ]
+  ];
+
+  $.each(pairs, function (_, pair) {
+    var $select = $('<select></select>');
+    $select.append($('<option></option>').text(pair[0]));
+    $select.append($('<option></option>').text(pair[1]));
+
+    var data = new SelectData($select, selectOptions);
+
+    $.each(pair, function (_, term) {
+      data.query({ term: term }, function (data) {
+        assert.equal(data.results.length, 2, term + ' finds both spellings');
+      });
+    });
+  });
+});
+
+QUnit.test('the matcher keeps different letters apart', function (assert) {
+  var $select = $('<select></select>');
+  $select.append($('<option></option>').text('\u043C\u043E\u0439'));
+  $select.append($('<option></option>').text('\u0645\u062D\u0645\u062F'));
+
+  var data = new SelectData($select, selectOptions);
+
+  var terms = ['\u043C\u043E\u0438', '\u0627\u062D\u0645\u062F'];
+
+  $.each(terms, function (_, term) {
+    data.query({ term: term }, function (data) {
+      assert.equal(data.results.length, 0, term + ' finds nothing');
+    });
+  });
+});
+
 QUnit.test('no options may be returned with no matches', function (assert) {
   var $select = $('#qunit-fixture .single');
 
