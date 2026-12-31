@@ -259,13 +259,19 @@ define([
   };
 
   Defaults.prototype.reset = function () {
+    // Hebrew and Arabic vowel marks, which are optional in writing
+    var OPTIONAL_MARKS =
+      /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u064B-\u065F\u0670]/g;
+
     function stripDiacritics(text) {
       // Used 'uni range + named function' from http://jsperf.com/diacritics/18
       function match(a) {
         return DIACRITICS[a] || a;
       }
 
-      return text.replace(/[^\u0000-\u007E]/g, match);
+      return text
+        .replace(OPTIONAL_MARKS, '')
+        .replace(/[^\u0000-\u007E]/g, match);
     }
 
     function matcher(params, data) {
