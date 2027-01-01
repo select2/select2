@@ -31,7 +31,8 @@ define(['../utils'], function (Utils) {
     } else {
       id += '-' + Utils.generateChars(4);
     }
-    return id;
+    // A multi-word tag still needs a single ID for aria-activedescendant.
+    return id.replace(/\s/g, '-');
   };
 
   return BaseAdapter;
