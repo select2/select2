@@ -77,6 +77,8 @@ define(['jquery'], function ($) {
       var tag = self.createTag(params);
 
       if (tag != null) {
+        // Give the result and its option the same ID before option() copies it.
+        tag = self._normalizeItem(tag);
         var $option = self.option(tag);
         $option[0].setAttribute('data-select2-tag', 'true');
 

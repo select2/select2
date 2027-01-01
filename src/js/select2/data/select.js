@@ -204,6 +204,8 @@ define(['./base', '../utils', 'jquery'], function (BaseAdapter, Utils, $) {
     data = Utils.GetData($option[0], 'data');
 
     if (data != null) {
+      // Preloaded tags are cached before bind() supplies the container.
+      this._ensureResultId(data);
       return data;
     }
 
@@ -275,9 +277,7 @@ define(['./base', '../utils', 'jquery'], function (BaseAdapter, Utils, $) {
       item.text = item.text.toString();
     }
 
-    if (item._resultId == null && item.id && this.container != null) {
-      item._resultId = this.generateResultId(this.container, item);
-    }
+    this._ensureResultId(item);
 
     if (item.children) {
       item.children = item.children.map(
@@ -286,6 +286,12 @@ define(['./base', '../utils', 'jquery'], function (BaseAdapter, Utils, $) {
     }
 
     return Utils.extend({}, defaults, item);
+  };
+
+  SelectAdapter.prototype._ensureResultId = function (item) {
+    if (item._resultId == null && item.id && this.container != null) {
+      item._resultId = this.generateResultId(this.container, item);
+    }
   };
 
   SelectAdapter.prototype.matches = function (params, data) {

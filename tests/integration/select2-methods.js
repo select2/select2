@@ -232,6 +232,59 @@ QUnit.test(
   }
 );
 
+QUnit.module('select2 tag accessibility');
+
+QUnit.test.each(
+  'the active descendant follows new and preloaded tags',
+  {
+    'single, new': { multiple: false, tags: true },
+    'multiple, new': { multiple: true, tags: true },
+    'single, preloaded': { multiple: false, tags: ['Alpha', 'Beta'] },
+    'multiple, preloaded': { multiple: true, tags: ['Alpha', 'Beta'] }
+  },
+  function (assert, options) {
+    var $fixture = $('#qunit-fixture');
+    var $select = $('<select></select>').appendTo($fixture);
+
+    if (options.tags === true) {
+      $select.append('<option>Alpha</option>');
+    }
+
+    var select = new Select2($select, {
+      multiple: options.multiple,
+      tags: options.tags,
+      dropdownParent: $fixture
+    });
+
+    select.open();
+
+    var $search = $fixture.find('.select2-search__field');
+    var attribute = 'aria-activedescendant';
+
+    function checkHighlight(text) {
+      var $result = select.results.getHighlightedResults();
+      var id = $result.attr('id');
+
+      assert.strictEqual($result.text(), text, text + ' is highlighted');
+      assert.ok(id && !/\s/.test(id), text + ' has a single result ID');
+      assert.strictEqual(document.getElementById(id), $result[0]);
+      assert.strictEqual(select.$selection.attr(attribute), id, 'Combobox');
+      assert.strictEqual($search.attr(attribute), id, 'Search field');
+    }
+
+    checkHighlight('Alpha');
+    $search.val('Beta').trigger('input');
+    checkHighlight('Beta');
+    $search.val('Blue sky').trigger('input');
+    checkHighlight('Blue sky');
+    $search.val('').trigger('input');
+    checkHighlight('Alpha');
+
+    select.close();
+    select.destroy();
+  }
+);
+
 QUnit.module('select2 disabled state');
 
 QUnit.test(
