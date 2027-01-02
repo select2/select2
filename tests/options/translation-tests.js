@@ -466,3 +466,28 @@ QUnit.test(
     );
   }
 );
+
+QUnit.test(
+  'Macedonian length messages count the characters to add or remove',
+  function (assert) {
+    var mk = require('select2/i18n/mk');
+
+    assert.equal(
+      mk.inputTooShort({ minimum: 3, input: 'a' }),
+      'Ве молиме внесете уште 2 карактери'
+    );
+    assert.equal(
+      mk.inputTooShort({ minimum: 3, input: 'ab' }),
+      'Ве молиме внесете уште 1 карактер'
+    );
+
+    assert.equal(
+      mk.inputTooLong({ maximum: 5, input: 'abcdefgh' }),
+      'Ве молиме внесете 3 помалку карактери'
+    );
+    assert.equal(
+      mk.inputTooLong({ maximum: 5, input: 'abcdef' }),
+      'Ве молиме внесете 1 помалку карактер'
+    );
+  }
+);

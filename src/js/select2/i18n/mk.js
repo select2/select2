@@ -4,9 +4,9 @@ define(function () {
     inputTooLong: function (args) {
       var overChars = args.input.length - args.maximum;
 
-      var message = 'Ве молиме внесете ' + args.maximum + ' помалку карактер';
+      var message = 'Ве молиме внесете ' + overChars + ' помалку карактер';
 
-      if (args.maximum !== 1) {
+      if (overChars !== 1) {
         message += 'и';
       }
 
@@ -15,9 +15,9 @@ define(function () {
     inputTooShort: function (args) {
       var remainingChars = args.minimum - args.input.length;
 
-      var message = 'Ве молиме внесете уште ' + args.maximum + ' карактер';
+      var message = 'Ве молиме внесете уште ' + remainingChars + ' карактер';
 
-      if (args.maximum !== 1) {
+      if (remainingChars !== 1) {
         message += 'и';
       }
 

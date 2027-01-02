@@ -7,7 +7,7 @@ define(function () {
     inputTooLong: function (args) {
       var overChars = args.input.length - args.maximum;
 
-      var message = overChars + ' karakter daha girmelisiniz';
+      var message = overChars + ' karakter silmelisiniz';
 
       return message;
     },
