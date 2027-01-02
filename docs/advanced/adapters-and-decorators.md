@@ -107,7 +107,17 @@ DataAdapter.query = function(params, callback) {
 
 Select2 uses [decorators](https://en.wikipedia.org/wiki/Decorator_pattern) to expose the functionality of adapters through its [configuration options](../configuration/options-api.md).
 
-You can apply a decorator to an adapter using the `Utils.Decorate` method provided with Select2:
+You can apply a decorator to an adapter using `Utils.Decorate` and pass the resulting adapter to Select2. This example adds a placeholder to a single select. The first option is blank so the placeholder is shown before a city is selected:
+
+```html
+<select id="city">
+ <option>
+ </option>
+ <option value="oslo">
+  Oslo
+ </option>
+</select>
+```
 
 ```javascript
 $.fn.select2.amd.require(
@@ -118,6 +128,11 @@ $.fn.select2.amd.require(
     ],
     function(Utils, SingleSelection, Placeholder) {
         var CustomSelectionAdapter = Utils.Decorate(SingleSelection, Placeholder);
+
+        $('#city').select2({
+            selectionAdapter: CustomSelectionAdapter,
+            placeholder: 'Select a city'
+        });
     }
 );
 ```
